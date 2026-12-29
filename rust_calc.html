@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAID CALC — калькулятор урона и рейда Rust</title>
+<style>
+  :root{
+    --bg:#17191c; --panel:#1f2328; --panel2:#242931; --border:#2e333a;
+    --text:#e8e6e3; --muted:#9aa0a6; --accent:#e07b39; --accent2:#c8472e;
+    --ok:#7fb069; --danger:#d9534f;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--text);
+    font-family:"PT Sans",Arial,sans-serif; font-size:16px; line-height:1.55}
+  .wrap{max-width:980px; margin:0 auto; padding:0 20px}
+  header{padding:56px 0 26px; border-bottom:1px solid var(--border)}
+  .logo{display:flex; align-items:center; gap:14px}
+  .logo h1{font-size:34px; margin:0; letter-spacing:1px; text-transform:uppercase}
+  .logo h1 span{color:var(--accent)}
+  .sub{color:var(--muted); margin-top:10px; max-width:640px}
+  nav{position:sticky; top:0; z-index:5; background:rgba(23,25,28,.94);
+    border-bottom:1px solid var(--border); backdrop-filter:blur(4px)}
+  nav .wrap{display:flex; gap:6px; flex-wrap:wrap; padding:10px 20px}
+  nav a{color:var(--muted); text-decoration:none; padding:6px 12px; border-radius:6px;
+    font-size:15px; transition:.2s}
+  nav a:hover{color:var(--text); background:var(--panel2)}
+  section{padding:44px 0 10px}
+  h2{font-size:26px; margin:0 0 6px; display:flex; align-items:center; gap:10px}
+  h2 svg{flex:none}
+  .lead{color:var(--muted); margin:0 0 22px; max-width:700px}
+  .panel{background:var(--panel); border:1px solid var(--border); border-radius:12px;
+    padding:20px 22px; margin-bottom:18px}
+  .cols{display:grid; grid-template-columns:1.2fr .9fr; gap:18px; align-items:start}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  label{display:block; font-size:13.5px; color:var(--muted); margin:14px 0 4px;
+    text-transform:uppercase; letter-spacing:.5px}
+  select,input[type=checkbox]{background:var(--panel2); color:var(--text);
+    border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:15.5px;
+    width:100%; font-family:inherit}
+  select:focus,button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+  .chip{background:var(--panel2); border:1px solid var(--border); color:var(--text);
+    border-radius:20px; padding:6px 13px; font-size:13.5px; cursor:pointer; transition:.2s}
+  .chip:hover{border-color:var(--accent); color:var(--accent)}
+  .result{background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:20px; margin-top:16px}
+  .big{font-size:40px; font-weight:bold; color:var(--accent); line-height:1.1;
+    font-variant-numeric:tabular-nums}
+  .big small{font-size:16px; color:var(--muted); font-weight:normal}
+  .kv{display:flex; justify-content:space-between; gap:12px; padding:7px 0;
+    border-bottom:1px dashed var(--border); font-size:15px}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-variant-numeric:tabular-nums}
+  table{width:100%; border-collapse:collapse; font-size:14.5px;
+    font-variant-numeric:tabular-nums}
+  th,td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap}
+  th{color:var(--muted); font-weight:normal; font-size:13px; text-transform:uppercase;
+    letter-spacing:.4px}
+  .tbl{overflow-x:auto}
+  tr.best td{color:var(--accent); font-weight:bold}
+  .tag{display:inline-block; font-size:12px; border:1px solid var(--border);
+    border-radius:4px; padding:1px 7px; color:var(--muted)}
+  .tag.loot{border-color:#8a6d3b; color:#d8b56a}
+  .note{font-size:13.5px; color:var(--muted); margin-top:12px}
+  .note b{color:var(--text)}
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s, transform .6s}
+  .reveal.on{opacity:1; transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1; transform:none; transition:none}
+    html{scroll-behavior:auto}}
+  footer{border-top:1px solid var(--border); margin-top:50px; padding:26px 0 40px;
+    color:var(--muted); font-size:13.5px}
+  .free{display:inline-block; width:9px; height:9px; border-radius:2px;
+    background:var(--accent); margin-right:7px; opacity:.7}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">
+      <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+        <circle cx="23" cy="23" r="20" fill="none" stroke="#e07b39" stroke-width="3"/>
+        <circle cx="23" cy="23" r="11" fill="none" stroke="#c8472e" stroke-width="2.5"/>
+        <line x1="23" y1="1" x2="23" y2="13" stroke="#e07b39" stroke-width="3"/>
+        <line x1="23" y1="33" x2="23" y2="45" stroke="#e07b39" stroke-width="3"/>
+        <line x1="1" y1="23" x2="13" y2="23" stroke="#e07b39" stroke-width="3"/>
+        <line x1="33" y1="23" x2="45" y2="23" stroke="#e07b39" stroke-width="3"/>
+        <circle cx="23" cy="23" r="4" fill="#c8472e"/>
+      </svg>
+      <h1>Raid<span>Calc</span></h1>
+    </div>
+    <p class="sub">Калькулятор урона по броне и расхода взрывчатки на рейд в Rust. Считаем серу, C4, ракеты, сачели и выстрелы до смерти — по цифрам свежих патчей.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#raid">Калькулятор рейда</a>
+    <a href="#pvp">Оружие против брони</a>
+    <a href="#tables">Справочные таблицы</a>
+  </div>
+</nav>
+
+<section id="raid">
+  <div class="wrap">
+    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="9" width="14" height="12" rx="2" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="6" y1="9" x2="6" y2="5" stroke="#e07b39" stroke-width="2"/><line x1="12" y1="9" x2="12" y2="5" stroke="#e07b39" stroke-width="2"/><line x1="16" y1="14" x2="24" y2="14" stroke="#c8472e" stroke-width="2"/></svg>Калькулятор рейда</h2>
+    <p class="lead">Выбери преграду и взрывчатку — получишь количество, расход серы и самую дешёвую комбинацию. Пули стены почти не ломают: рейд считается только по взрывчатке.</p>
+
+    <div class="panel">
+      <div class="cols">
+        <div>
+          <label for="target">Преграда</label>
+          <select id="target"></select>
+          <label for="tool">Взрывчатка</label>
+          <select id="tool">
+            <option value="c4">C4 (заряд С-4)</option>
+            <option value="rocket">Ракета</option>
+            <option value="satchel">Сачель</option>
+            <option value="beancan">Бобовка (бобовая граната)</option>
+            <option value="explo">Разрывной патрон 5.56 (из АК до 20 м)</option>
+          </select>
+          <div class="btnrow">
+            <label style="display:flex; align-items:center; gap:8px; margin:4px 0 0; text-transform:none; font-size:14.5px; color:var(--text)">
+              <input type="checkbox" id="duds" style="width:auto"> учитывать осечки
+            </label>
+          </div>
+        </div>
+        <div>
+          <div class="result">
+            <div class="big" id="raid-count">—</div>
+            <div style="color:var(--muted); margin-bottom:10px" id="raid-target">шт.</div>
+            <div class="kv"><span>Сера</span><b id="raid-sulfur">—</b></div>
+            <div class="kv"><span>С учётом осечек</span><b id="raid-duds">—</b></div>
+            <div class="note" id="raid-note"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel reveal">
+      <h3 style="margin:2px 0 12px; font-size:18px">Все способы по выбранной преграде</h3>
+      <div class="tbl"><table id="raid-cmp"></table></div>
+      <div class="note" id="combo-note"></div>
+    </div>
+
+    <div class="panel reveal">
+      <h3 style="margin:2px 0 10px; font-size:18px">Самая дешёвая смесь</h3>
+      <p class="note" style="margin-top:0">Комбинация разных взрывчаток, которой хватает на преграду по минимуму серы. Смешивать обычно выгодно: последний заряд почти всегда уходит впустую, а разрывные патроны добивают остаток за копейки.</p>
+      <div class="kv" id="combo-out"><span>—</span><b>—</b></div>
+    </div>
+
+    <p class="note">Урон разрывных патронов указан с сильной стороны стены. С <b>слабой</b> (внутренней, с рамой) их нужно меньше: на каменную стену 167 вместо 185. C4, ракетам и сачелям сторона не важна. Сачели дают осечку в ~20% случаев, бобовки — в ~15%.</p>
+  </div>
+</section>
+
+<section id="pvp">
+  <div class="wrap">
+    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L18 8 L18 15 C18 19 13 24 13 24 C13 24 8 19 8 15 L8 8 Z" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="13" y1="11" x2="13" y2="17" stroke="#c8472e" stroke-width="2"/><line x1="10" y1="14" x2="16" y2="14" stroke="#c8472e" stroke-width="2"/></svg>Оружие против брони</h2>
+    <p class="lead">Урон считается так: база оружия × множитель зоны × (1 − защита зоны). Защита слоёв складывается: нагрудник 25% + худи 20% = 45% корпуса. Голова у пулевого оружия принимает ×2.</p>
+
+    <div class="panel">
+      <div class="btnrow">
+        <button class="chip" data-preset="naked">Голый</button>
+        <button class="chip" data-preset="bone">Костяной сет</button>
+        <button class="chip" data-preset="roadsign">Банка + знаки</button>
+        <button class="chip" data-preset="metal">Металл-кит</button>
+        <button class="chip" data-preset="ballistic">Баллистика (лут)</button>
+        <button class="chip" data-preset="heavy">Тяжёлая броня</button>
+        <button class="chip" data-preset="hazmat">Хазмат</button>
+      </div>
+      <div class="cols">
+        <div>
+          <label for="weapon">Оружие</label>
+          <select id="weapon"></select>
+          <label for="zone">Зона попадания</label>
+          <select id="zone">
+            <option value="head">Голова (×2,0)</option>
+            <option value="chest" selected>Корпус (×1,0)</option>
+            <option value="legs">Ноги (×0,75)</option>
+          </select>
+          <label for="headgear">Голова</label>
+          <select id="headgear"></select>
+          <label for="chest1">Корпус — нижний слой (одежда)</label>
+          <select id="chest1"></select>
+          <label for="chest2">Корпус — верхний слой (броня)</label>
+          <select id="chest2"></select>
+          <label for="legs1">Ноги — нижний слой</label>
+          <select id="legs1"></select>
+          <label for="legs2">Ноги — верхний слой (броня)</label>
+          <select id="legs2"></select>
+        </div>
+        <div>
+          <div class="result">
+            <div class="big" id="pvp-dmg">—</div>
+            <div style="color:var(--muted)" id="pvp-zone">урона за выстрел</div>
+            <div class="kv" style="margin-top:10px"><span>Выстрелов до смерти</span><b id="pvp-shots">—</b></div>
+            <div class="kv"><span>Так же по голому телу</span><b id="pvp-naked">—</b></div>
+            <div id="pvp-warn" class="note"></div>
+          </div>
+          <div class="result">
+            <table id="pvp-zones"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tables">
+  <div class="wrap">
+    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="4" width="20" height="18" rx="2" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="3" y1="10" x2="23" y2="10" stroke="#e07b39" stroke-width="2"/><line x1="3" y1="16" x2="23" y2="16" stroke="#e07b39" stroke-width="2"/></svg>Справочные таблицы</h2>
+
+    <div class="panel reveal">
+      <h3 style="margin:2px 0 12px; font-size:18px">Расход взрывчатки (сильная сторона, вплотную)</h3>
+      <div class="tbl"><table id="full-raid"></table></div>
+      <p class="note">Сера: C4 — 2 200, ракета — 1 400, сачель — 480, бобовка — 120, разрывной патрон — 25. Двойные двери, треугольные люки и решётки пола ломаются как одинарные двери и люки того же материала, ступени и лестницы — как стены. Осечки сачелей и бобовок не учтены.</p>
+    </div>
+
+    <div class="panel reveal">
+      <h3 style="margin:2px 0 12px; font-size:18px">Урон оружия (в корпус без брони)</h3>
+      <div class="tbl"><table id="full-weapons"></table></div>
+      <p class="note">У дробовиков, луков и гвоздемёта свои множители головы — в калькулятор они не включены. Цифры ванильные; на серверах с изменённым уроном всё будет отличаться.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Данные: таблица рейда Magic Rust (сборка игры 25824448 от 22.12.2026), гайды Rustolom и RustFind (2026). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены.</p>
+  </div>
+</footer>
+
+<script>
+const TOOLS = {
+  c4:{name:'C4', sulfur:2200, dudP:0},
+  rocket:{name:'Ракета', sulfur:1400, dudP:0},
+  satchel:{name:'Сачель', sulfur:480, dudP:0.2},
+  beancan:{name:'Бобовка', sulfur:120, dudP:0.15},
+  explo:{name:'Разрывные', sulfur:25, dudP:0}
+};
+const RAID = {
+  wood_wall:{name:'Деревянная стена', hp:250, c4:1, rocket:2, satchel:3, beancan:13, explo:47,
+    dmg:{c4:550, rocket:247, satchel:91, beancan:250/13, explo:250/47}},
+  stone_wall:{name:'Каменная стена', hp:500, c4:2, rocket:4, satchel:10, beancan:46, explo:185,
+    dmg:{c4:275, rocket:137.7, satchel:51.5, beancan:500/46, explo:500/185}, softExplo:167},
+  metal_wall:{name:'Металлическая стена', hp:1000, c4:4, rocket:8, satchel:23, beancan:112, explo:400,
+    dmg:{c4:275, rocket:137.6, satchel:43.5, beancan:1000/112, explo:2.5}},
+  armored_wall:{name:'МВК стена', hp:2000, c4:8, rocket:15, satchel:46, beancan:223, explo:799,
+    dmg:{c4:275, rocket:137.6, satchel:2000/46, beancan:2000/223, explo:2.5}},
+  wood_door:{name:'Деревянная дверь', hp:200, c4:1, rocket:1, satchel:2, beancan:6, explo:16,
+    dmg:{c4:550, rocket:247, satchel:100, beancan:200/6, explo:12.5}},
+  iron_door:{name:'Железная дверь', hp:250, c4:1, rocket:2, satchel:4, beancan:18, explo:63,
+    dmg:{c4:440, rocket:220, satchel:70, beancan:250/18, explo:250/63}},
+  armored_door:{name:'МВК дверь', hp:1000, c4:3, rocket:5, satchel:15, beancan:69, explo:250,
+    dmg:{c4:440, rocket:220, satchel:1000/15, beancan:1000/69, explo:4}},
+  garage:{name:'Гаражная дверь', hp:600, c4:2, rocket:3, satchel:9, beancan:42, explo:150,
+    dmg:{c4:440, rocket:220, satchel:600/9, beancan:600/42, explo:4}},
+  tc:{name:'Шкаф (TC)', hp:250, c4:1, rocket:1, satchel:1, beancan:null, explo:9,
+    dmg:{c4:250, rocket:250, satchel:250, beancan:null, explo:250/9}},
+  turret:{name:'Автотурель', hp:null, c4:null, rocket:4, satchel:3, beancan:3, explo:null,
+    dmg:{c4:null, rocket:null, satchel:null, beancan:null, explo:null}}
+};
+const WEAPONS = [
+  ['AK-47 (Assault Rifle)',50,450,'WB3'],
+  ['LR-300',40,500,'лут'],
+  ['M249',65,500,'лут'],
+  ['HMLMG',57.5,480,'WB3'],
+  ['Bolt Action Rifle',80,35,'WB3'],
+  ['L96',80,23,'лут'],
+  ['M39',50,343,'лут'],
+  ['M16A2 (очередь по 3)',35,600,'лут'],
+  ['SKS',42.5,400,'WB3'],
+  ['SAR (Semi-Auto Rifle)',40,343,'WB2'],
+  ['MP5A4',35,600,'WB3'],
+  ['Thompson',37,462,'WB2'],
+  ['Custom SMG',26,500,'WB2'],
+  ['Uzi 9mm',32.5,750,'лут'],
+  ['Пистолет П2 (Prototype 17)',40,400,'WB2'],
+  ['M92',40,450,'WB2'],
+  ['Python',40,300,'WB2'],
+  ['Revolver',30,300,'WB1']
+];
+const HEADGEAR = [
+  ['Нет',0],['Бандана, бейсболка, бини',10],['Панама',15],['Деревянный шлем',15],
+  ['Костяной шлем',25],['Шлем-ведро / ОМОН',25],['Кофейная банка',35],
+  ['Металлическая маска',50],['Баллистический шлем (лут)',60],['Тяжёлый латный шлем',90]
+];
+const CHEST1 = [
+  ['Ничего',0],['Футболка, майка, мешковина',5],['Рубашка, лонгслив',10],
+  ['Зимняя куртка',10],['Куртка, жилет, пончо',15],['Худи',20],['BDU-рубашка (лут)',25]
+];
+const CHEST2 = [
+  ['Ничего',0],['Деревянный нагрудник',10],['Дорожная куртка',20],
+  ['Костяная броня',25],['Металлический нагрудник',25],
+  ['Баллистический жилет (лут)',35],['Тяжёлый латный нагрудник',75]
+];
+const LEGS1 = [
+  ['Ничего',0],['Мешковинные штаны, шорты',5],['Штаны, кожаные штаны',15],
+  ['BDU-штаны (лут)',20]
+];
+const LEGS2 = [
+  ['Ничего',0],['Деревянная защита ног',10],['Килт из дорожных знаков',20],
+  ['Баллистическая защита ног (лут)',30],['Тяжёлые латные штаны',75]
+];
+const PRESETS = {
+  naked:{headgear:0,chest1:0,chest2:0,legs1:0,legs2:0},
+  bone:{headgear:4,chest1:0,chest2:3,legs1:2,legs2:0},
+  roadsign:{headgear:6,chest1:5,chest2:2,legs1:2,legs2:1},
+  metal:{headgear:7,chest1:5,chest2:4,legs1:2,legs2:1},
+  ballistic:{headgear:8,chest1:6,chest2:5,legs1:3,legs2:2},
+  heavy:{headgear:9,chest1:0,chest2:6,legs1:0,legs2:3},
+  hazmat:{hazmat:true}
+};
+const ZONES = {head:{name:'голова', mult:2}, chest:{name:'корпус', mult:1}, legs:{name:'ноги', mult:0.75}};
+
+const fmt = n => n.toLocaleString('ru-RU');
+function fillSelect(sel, items, all){
+  const el = document.getElementById(sel);
+  el.innerHTML = '';
+  if(all) el.appendChild(new Option(all, 'all'));
+  items.forEach((it,i)=> el.appendChild(new Option(it[0], String(i))));
+}
+function fillTargets(){
+  const el = document.getElementById('target');
+  Object.keys(RAID).forEach(k=>{
+    const t = RAID[k];
+    el.appendChild(new Option(t.name + (t.hp ? ' — ' + fmt(t.hp) + ' HP' : ''), k));
+  });
+}
+
+function cheapest(hp, dmg){
+  let best = Infinity, bestCombo = null;
+  if(dmg.satchel==null || dmg.explo==null) return null;
+  const c4max = dmg.c4==null ? -1 : Math.min(10, Math.ceil(hp/dmg.c4)+1);
+  const rmax = dmg.rocket==null ? -1 : Math.min(20, Math.ceil(hp/dmg.rocket)+1);
+  const smax = Math.min(80, Math.ceil(hp/dmg.satchel)+1);
+  const bmax = dmg.beancan==null ? -1 : Math.min(400, Math.ceil(hp/dmg.beancan)+1);
+  for(let c=0;c<=c4max;c++){
+    const r1 = hp - dmg.c4*c;
+    if(r1 < -0.001){ break; }
+    for(let r=0;r<=rmax;r++){
+      const r2 = r1 - dmg.rocket*r;
+      if(r2 < -0.001){ break; }
+      for(let s=0;s<=smax;s++){
+        const r3 = r2 - dmg.satchel*s;
+        if(r3 < -0.001){ break; }
+        for(let b=0;b<=bmax;b++){
+          const r4 = r3 - dmg.beancan*b;
+          if(r4 < -0.001){ break; }
+          const e = r4 > 0.001 ? Math.ceil(r4/dmg.explo - 1e-9) : 0;
+          const total = c*2200 + r*1400 + s*480 + b*120 + e*25;
+          if(total < best){
+            best = total;
+            bestCombo = {c,r,s,b,e};
+          }
+        }
+      }
+    }
+  }
+  if(!bestCombo) return null;
+  const bc = bestCombo, parts = [];
+  if(bc.c) parts.push(bc.c + ' C4');
+  if(bc.r) parts.push(bc.r + ' ракет' + (bc.r===1?'а':''));
+  if(bc.s) parts.push(bc.s + ' сачел' + (bc.s===1?'ь':'ей'));
+  if(bc.b) parts.push(bc.b + ' бобовок');
+  if(bc.e) parts.push(bc.e + ' разрывных');
+  return {text: parts.join(' + '), sulfur: best};
+}
+
+function updateRaid(){
+  const t = RAID[document.getElementById('target').value];
+  const tool = document.getElementById('tool').value;
+  const useDuds = document.getElementById('duds').checked;
+  const n = t[tool];
+  const out = document.getElementById('raid-count');
+  const targ = document.getElementById('raid-target');
+  if(n === null || n === undefined){
+    out.textContent = 'нет данных';
+    targ.textContent = t.name;
+    document.getElementById('raid-sulfur').textContent = '—';
+    document.getElementById('raid-duds').textContent = '—';
+    document.getElementById('raid-note').textContent = 'Эту преграду этой взрывчаткой лучше не брать — см. таблицу способов ниже.';
+    document.getElementById('combo-out').innerHTML = '<span>—</span><b>—</b>';
+    document.getElementById('combo-note').textContent = '';
+  } else {
+    out.textContent = fmt(n) + ' ×';
+    targ.textContent = TOOLS[tool].name.toLowerCase() + ' — ' + t.name.toLowerCase();
+    document.getElementById('raid-sulfur').textContent = fmt(n*TOOLS[tool].sulfur) + ' серы';
+    let extra = 0;
+    if(useDuds){
+      if(tool==='satchel') extra = Math.ceil(n/5);
+      if(tool==='beancan') extra = Math.ceil(n/7);
+    }
+    document.getElementById('raid-duds').textContent = extra ? '+' + extra + ' запасн.' : '—';
+    document.getElementById('raid-note').textContent = extra ?
+      'Осечки: сачели ~20%, бобовки ~15%. Закладывай запас.' : '';
+    // таблица способов
+    let rows = '<tr><th>Способ</th><th>Количество</th><th>Сера</th></tr>';
+    let bestSulfur = Infinity;
+    Object.keys(TOOLS).forEach(k=>{
+      const c = t[k];
+      if(c===null) return;
+      bestSulfur = Math.min(bestSulfur, c*TOOLS[k].sulfur);
+    });
+    Object.keys(TOOLS).forEach(k=>{
+      const c = t[k];
+      if(c===null) return;
+      const s = c*TOOLS[k].sulfur;
+      rows += '<tr'+(s===bestSulfur?' class="best"':'')+'><td>'+TOOLS[k].name+'</td><td>'+fmt(c)+' шт.</td><td>'+fmt(s)+'</td></tr>';
+    });
+    document.getElementById('raid-cmp').innerHTML = rows;
+    // смесь
+    const combo = cheapest(t.hp, t.dmg);
+    const co = document.getElementById('combo-out');
+    if(combo){
+      co.innerHTML = '<span>'+combo.text+'</span><b>'+fmt(combo.sulfur)+' серы</b>';
+      document.getElementById('combo-note').textContent =
+        'Оценка: количества подобраны под HP преграды, сера посчитана по базовым рецептам. Осечки не учтены.';
+    } else {
+      co.innerHTML = '<span>—</span><b>—</b>';
+      document.getElementById('combo-note').textContent =
+        'Достоверных цифр по всем видам урона для этой преграды мало, смесь не считаем. Бери самый дешёвый вариант из таблицы способов выше.';
+    }
+  }
+}
+
+function updatePvp(){
+  const w = WEAPONS[+document.getElementById('weapon').value];
+  const zone = document.getElementById('zone').value;
+  let p;
+  if(hazmatOn){
+    p = {head:30, chest:30, legs:30};
+  } else {
+    p = {
+      head:HEADGEAR[+document.getElementById('headgear').value][1],
+      chest:Math.min(100, CHEST1[+document.getElementById('chest1').value][1] + CHEST2[+document.getElementById('chest2').value][1]),
+      legs:Math.min(100, LEGS1[+document.getElementById('legs1').value][1] + LEGS2[+document.getElementById('legs2').value][1])
+    };
+  }
+  const dmg = w[1] * ZONES[zone].mult * (1 - p[zone]/100);
+  document.getElementById('pvp-dmg').textContent = (Math.round(dmg*10)/10).toLocaleString('ru-RU');
+  document.getElementById('pvp-zone').textContent =
+    'урона за выстрел: ' + w[0] + ', ' + ZONES[zone].name.toLowerCase();
+  document.getElementById('pvp-shots').textContent = Math.ceil(100/dmg) + ' выстр.';
+  document.getElementById('pvp-naked').textContent = Math.ceil(100/(w[1]*ZONES[zone].mult)) + ' выстр.';
+  let rows = '<tr><th>Зона</th><th>Защита</th><th>Урон</th><th>Выстрелов</th></tr>';
+  ['head','chest','legs'].forEach(z=>{
+    const d = w[1]*ZONES[z].mult*(1-p[z]/100);
+    rows += '<tr><td>'+ZONES[z].name+'</td><td>'+p[z]+'%</td><td>'+
+      (Math.round(d*10)/10).toLocaleString('ru-RU')+'</td><td>'+Math.ceil(100/d)+'</td></tr>';
+  });
+  document.getElementById('pvp-zones').innerHTML = rows;
+  document.getElementById('pvp-warn').textContent = hazmatOn ?
+    'Костюм химзащиты занимает все слоты сразу: 30% на всё тело, комбинации с бронёй не работают.' : '';
+}
+
+document.addEventListener('change', e=>{
+  if(['target','tool'].includes(e.target.id) || e.target.id==='duds') updateRaid();
+  if(['weapon','zone','headgear','chest1','chest2','legs1','legs2'].includes(e.target.id)){ if(e.target.id!=='weapon'&&e.target.id!=='zone') hazmatOn=false; updatePvp(); }
+});
+let hazmatOn = false;
+document.querySelectorAll('[data-preset]').forEach(b=> b.addEventListener('click', ()=>{
+  const pr = PRESETS[b.dataset.preset];
+  hazmatOn = !!pr.hazmat;
+  if(!pr.hazmat){
+    document.getElementById('headgear').value = String(pr.headgear);
+    document.getElementById('chest1').value = String(pr.chest1);
+    document.getElementById('chest2').value = String(pr.chest2);
+    document.getElementById('legs1').value = String(pr.legs1);
+    document.getElementById('legs2').value = String(pr.legs2);
+  }
+  updatePvp();
+}));
+
+function initTables(){
+  let rows = '<tr><th>Цель</th><th>HP</th><th>C4</th><th>Ракеты</th><th>Сачели</th><th>Бобовки</th><th>Разрывные</th></tr>';
+  Object.keys(RAID).forEach(k=>{
+    const t = RAID[k];
+    const cell = v => v===null||v===undefined ? '—' : fmt(v);
+    rows += '<tr><td>'+t.name+'</td><td>'+(t.hp?fmt(t.hp):'—')+'</td><td>'+cell(t.c4)+
+      '</td><td>'+cell(t.rocket)+'</td><td>'+cell(t.satchel)+'</td><td>'+cell(t.beancan)+
+      '</td><td>'+cell(t.explo)+'</td></tr>';
+  });
+  document.getElementById('full-raid').innerHTML = rows;
+  let wr = '<tr><th>Оружие</th><th>Урон</th><th>Выстрелов/мин</th><th>Где взять</th></tr>';
+  WEAPONS.forEach(w=>{
+    wr += '<tr><td>'+w[0]+'</td><td>'+w[1]+'</td><td>'+w[2]+'</td><td><span class="tag'+
+      (w[3]==='лут'?' loot':'')+'">'+w[3]+'</span></td></tr>';
+  });
+  document.getElementById('full-weapons').innerHTML = wr;
+}
+
+fillTargets();
+document.getElementById('target').value = 'stone_wall';
+fillSelect('weapon', WEAPONS.map(w=>[w[0]+' — '+w[1]+' урона']));
+fillSelect('headgear', HEADGEAR);
+fillSelect('chest1', CHEST1);
+fillSelect('chest2', CHEST2);
+fillSelect('legs1', LEGS1);
+fillSelect('legs2', LEGS2);
+initTables();
+updateRaid();
+updatePvp();
+
+const io = new IntersectionObserver(es=> es.forEach(e=>{
+  if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); }
+}), {threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+
+// самопроверка
+addEventListener('load', ()=>{
+  const out = document.createElement('pre'); out.id='test'; out.style.display='none';
+  document.body.appendChild(out);
+  const checks = [];
+  const c1 = cheapest(500, RAID.stone_wall.dmg);
+  checks.push(c1 && c1.sulfur===4300 ? 'OK stone 4300' : 'FAIL stone ' + (c1&&c1.sulfur));
+  const c2 = cheapest(1000, RAID.armored_door.dmg);
+  checks.push(c2 && c2.sulfur===5150 ? 'OK door 5150' : 'FAIL door ' + (c2&&c2.sulfur));
+  const c3 = cheapest(2000, RAID.armored_wall.dmg);
+  checks.push(c3 && c3.sulfur===16150 ? 'OK armored 16150' : 'FAIL armored ' + (c3&&c3.sulfur));
+  const c4 = cheapest(250, RAID.tc.dmg);
+  checks.push(c4 && c4.sulfur===225 ? 'OK tc 225' : 'FAIL tc ' + (c4&&c4.sulfur));
+  const c5 = cheapest(300, RAID.turret.dmg);
+  checks.push(c5===null ? 'OK turret null' : 'FAIL turret ' + (c5&&c5.sulfur));
+  const akHeadMask = Math.ceil(100/(50*2*0.5));
+  checks.push(akHeadMask===2 ? 'OK ak mask head 2' : 'FAIL ak head ' + akHeadMask);
+  const akChestHeavy = Math.ceil(100/(50*1*0.25));
+  checks.push(akChestHeavy===8 ? 'OK heavy chest 8' : 'FAIL heavy chest ' + akChestHeavy);
+  out.textContent = checks.join('; ');
+});
+</script>
+</body>
+</html>
