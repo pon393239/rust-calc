@@ -53,10 +53,10 @@
   @media(max-width:760px){.cols{grid-template-columns:1fr}}
   label{display:block; font-size:13.5px; color:var(--muted); margin:14px 0 4px;
     text-transform:uppercase; letter-spacing:.5px}
-  select,input[type=checkbox],input[type=number]{background:var(--panel2); color:var(--text);
+  select,input[type=number],input[type=checkbox]{background:var(--panel2); color:var(--text);
     border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:15.5px;
     width:100%; font-family:inherit}
-  select:focus,input[type=number]:focus,button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  select:focus,button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
   .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
   .chip{background:var(--panel2); border:1px solid var(--border); color:var(--text);
     border-radius:20px; padding:6px 13px; font-size:13.5px; cursor:pointer; transition:.2s}
@@ -90,9 +90,26 @@
     color:var(--muted); font-size:13.5px}
   .free{display:inline-block; width:9px; height:9px; border-radius:2px;
     background:var(--accent); margin-right:7px; opacity:.7}
+
+  /* зимний фон */
+  .bg-scene{position:fixed; inset:-80px; z-index:-2;
+    background:url("winter-bg.jpg") center/cover no-repeat var(--bg);
+    animation:bgDrift 70s ease-in-out infinite alternate; will-change:transform}
+  .bg-tint{position:fixed; inset:0; z-index:-1;
+    background:linear-gradient(180deg, rgba(23,25,28,.80), rgba(23,25,28,.88) 60%, rgba(23,25,28,.94))}
+  .snow{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
+  .snow i{position:absolute; top:-12px; border-radius:50%;
+    background:rgba(255,255,255,.85); animation:fall linear infinite}
+  @keyframes fall{to{transform:translate3d(var(--dx,0),110vh,0)}}
+  @keyframes bgDrift{from{transform:scale(1.06) translate3d(-1.2%,0,0)}
+    to{transform:scale(1.13) translate3d(1.2%,-1%,0)}}
+  @media(prefers-reduced-motion:reduce){.bg-scene{animation:none}.snow{display:none}}
 </style>
 </head>
 <body>
+<div class="bg-scene" aria-hidden="true"></div>
+<div class="bg-tint" aria-hidden="true"></div>
+<div class="snow" aria-hidden="true"></div>
 
 <header>
   <div class="wrap">
@@ -133,8 +150,8 @@
           <select id="target"></select>
           <label for="tool" data-i18n="lblTool"></label>
           <select id="tool"></select>
-          <label for="qty" data-i18n="lblQty"></label>
-          <input type="number" id="qty" min="1" max="50" step="1" value="1" inputmode="numeric">
+          <label for="targetCount" data-i18n="lblTargets"></label>
+          <input type="number" id="targetCount" min="1" max="50" step="1" value="1" inputmode="numeric">
           <div class="btnrow">
             <label style="display:flex; align-items:center; gap:8px; margin:4px 0 0; text-transform:none; font-size:14.5px; color:var(--text)">
               <input type="checkbox" id="duds" style="width:auto"><span data-i18n="chkDuds"></span>
@@ -259,8 +276,8 @@ ru:{
   navRaid:'Калькулятор рейда', navPvp:'Оружие против брони', navTables:'Справочные таблицы',
   hRaid:'Калькулятор рейда', hPvp:'Оружие против брони', hTables:'Справочные таблицы',
   leadRaid:'Выбери преграду и взрывчатку — получишь количество, расход серы и самую дешёвую комбинацию. Пули стены почти не ломают: рейд считается только по взрывчатке.',
-  lblTarget:'Преграда', lblTool:'Взрывчатка', chkDuds:'учитывать осечки',
-  lblQty:'Количество преград',
+  lblTarget:'Преграда', lblTool:'Взрывчатка', chkDuds:'учитывать осечки', lblTargets:'Количество преград',
+  noteTargets:'Расчёт для {n} преград: количество, сера и запас умножены на это число; смесь подобрана на одну преграду и масштабирована.',
   resUndef:'нет данных', pcs:'шт.',
   kvSulfur:'Сера', kvDuds:'С учётом осечек', sulfurSuffix:' серы', extraSuffix:' запасн.',
   noteNodata:'Эту преграду этой взрывчаткой лучше не брать — см. таблицу способов ниже.',
@@ -270,7 +287,6 @@ ru:{
   hCheapest:'Самая дешёвая смесь',
   cheapestIntro:'Комбинация разных взрывчаток, которой хватает на преграду по минимуму серы. Смешивать обычно выгодно: последний заряд почти всегда уходит впустую, а разрывные патроны добивают остаток за копейки.',
   comboOk:'Оценка: количества подобраны под HP преграды, сера посчитана по базовым рецептам. Осечки не учтены.',
-  comboQty:'Расчёт на {n} преград: количества умножены, сера суммирована. Осечки не учтены.',
   comboNo:'Достоверных цифр по всем видам урона для этой преграды мало, смесь не считаем. Бери самый дешёвый вариант из таблицы способов выше.',
   raidNote:'Урон разрывных патронов указан с сильной стороны стены. С <b>слабой</b> (внутренней, с рамой) их нужно меньше: на каменную стену 167 вместо 185. C4, ракетам и сачелям сторона не важна. Сачели дают осечку в ~20% случаев, бобовки — в ~15%.',
   leadPvp:'Урон считается так: база оружия × множитель зоны × (1 − защита зоны). Защита слоёв складывается: нагрудник 25% + худи 20% = 45% корпуса. Голова у пулевого оружия принимает ×2.',
@@ -296,8 +312,8 @@ en:{
   navRaid:'Raid calculator', navPvp:'Weapons vs armour', navTables:'Reference tables',
   hRaid:'Raid calculator', hPvp:'Weapons vs armour', hTables:'Reference tables',
   leadRaid:'Pick a target and an explosive — you get the amount, sulfur cost and the cheapest combo. Bullets barely scratch walls: raiding is all about explosives.',
-  lblTarget:'Target', lblTool:'Explosive', chkDuds:'account for misfires',
-  lblQty:'Number of targets',
+  lblTarget:'Target', lblTool:'Explosive', chkDuds:'account for misfires', lblTargets:'Number of targets',
+  noteTargets:'Calculated for {n} targets: counts, sulfur and spares are multiplied; the mix is optimized for one target and scaled.',
   resUndef:'no data', pcs:'pcs.',
   kvSulfur:'Sulfur', kvDuds:'With misfires', sulfurSuffix:' sulfur', extraSuffix:' spare',
   noteNodata:'Better not to use this explosive on this target — see the methods table below.',
@@ -307,7 +323,6 @@ en:{
   hCheapest:'Cheapest mix',
   cheapestIntro:'A combination of different explosives that gets through the target on minimal sulfur. Mixing usually pays off: the last charge almost always goes to waste, and explo ammo finishes the remainder for pennies.',
   comboOk:'Estimate: amounts fitted to the target\u2019s HP, sulfur counted from base recipes. Misfires not included.',
-  comboQty:'Calculated for {n} targets: amounts multiplied, sulfur summed. Misfires not included.',
   comboNo:'Not enough reliable damage numbers for this target, so no mix here. Use the cheapest option from the methods table above.',
   raidNote:'Explo ammo damage is given for the strong side of the wall. On the <b>weak</b> side (inner, with the frame) you need fewer: 167 instead of 185 for a stone wall. C4, rockets and satchels don\u2019t care about the side. Satchels misfire in ~20% of cases, beancans in ~15%.',
   leadPvp:'Damage math: weapon base \u00d7 zone multiplier \u00d7 (1 \u2212 zone protection). Layer protection adds up: chest plate 25% + hoodie 20% = 45% for the body. Bullet weapons deal \u00d72 to the head.',
@@ -476,6 +491,7 @@ function fillTargets(){
 }
 
 function cheapest(hp, dmg, qty){
+  qty = qty || 1;
   let best = Infinity, bestCombo = null;
   if(dmg.satchel==null || dmg.explo==null) return null;
   const c4max = dmg.c4==null ? 0 : Math.min(10, Math.ceil(hp/dmg.c4)+1);
@@ -505,22 +521,36 @@ function cheapest(hp, dmg, qty){
     }
   }
   if(!bestCombo) return null;
-  const q = Math.max(1, qty || 1);
-  const bc = {c:bestCombo.c*q, r:bestCombo.r*q, s:bestCombo.s*q, b:bestCombo.b*q, e:bestCombo.e*q};
-  const parts = [];
-  if(bc.c) parts.push(bc.c + ' C4');
-  if(bc.r) parts.push(bc.r + (L==='ru' ? (bc.r===1?' ракета':' ракет') : (bc.r===1?' rocket':' rockets')));
-  if(bc.s) parts.push(bc.s + (L==='ru' ? (bc.s===1?' сачель':' сачелей') : (bc.s===1?' satchel':' satchels')));
-  if(bc.b) parts.push(bc.b + (L==='ru' ? ' бобовок' : (bc.b===1?' beancan':' beancans')));
-  if(bc.e) parts.push(bc.e + (L==='ru' ? ' разрывных' : (bc.e===1?' explo ammo':' explo ammo')));
-  return {text: parts.join(' + '), sulfur: best*q};
+  const bc = bestCombo, parts = [];
+  const nC = bc.c*qty, nR = bc.r*qty, nS = bc.s*qty, nB = bc.b*qty, nE = bc.e*qty;
+  const ruPl = (n, one, few, many)=>{
+    const m10 = n % 10, m100 = n % 100;
+    if(m10===1 && m100!==11) return one;
+    if(m10>=2 && m10<=4 && (m100<12 || m100>14)) return few;
+    return many;
+  };
+  if(nC) parts.push(fmt(nC) + ' C4');
+  if(nR) parts.push(fmt(nR) + (L==='ru' ? ' ' + ruPl(nR,'ракета','ракеты','ракет') : (nR===1?' rocket':' rockets')));
+  if(nS) parts.push(fmt(nS) + (L==='ru' ? ' ' + ruPl(nS,'сачель','сачеля','сачелей') : (nS===1?' satchel':' satchels')));
+  if(nB) parts.push(fmt(nB) + (L==='ru' ? ' ' + ruPl(nB,'бобовка','бобовки','бобовок') : (nB===1?' beancan grenade':' beancan grenades')));
+  if(nE) parts.push(fmt(nE) + (L==='ru' ? ' разрывных' : ' explo rounds'));
+  return {text: parts.join(' + '), sulfur: best*qty};
 }
 
-function updateRaid(){
+function getQty(live){
+  const el = document.getElementById('targetCount');
+  let q = parseInt(el && el.value, 10);
+  if(isNaN(q)) q = 1;
+  q = Math.min(50, Math.max(1, q));
+  if(!live && el) el.value = q;
+  return q;
+}
+
+function updateRaid(live){
   const t = RAID[document.getElementById('target').value];
   const tool = document.getElementById('tool').value;
   const useDuds = document.getElementById('duds').checked;
-  const qty = Math.max(1, Math.min(50, Math.round(+document.getElementById('qty').value) || 1));
+  const qty = getQty(live);
   const n = t[tool];
   const out = document.getElementById('raid-count');
   const targ = document.getElementById('raid-target');
@@ -534,7 +564,7 @@ function updateRaid(){
     document.getElementById('combo-note').textContent = '';
   } else {
     out.textContent = fmt(n*qty) + ' ×';
-    targ.textContent = TOOLS[tool][L].toLowerCase() + ' — ' + trName(t).toLowerCase() + (qty>1 ? ' × ' + fmt(qty) : '');
+    targ.textContent = TOOLS[tool][L].toLowerCase() + ' — ' + trName(t).toLowerCase() + (qty > 1 ? ' × ' + qty : '');
     document.getElementById('raid-sulfur').textContent = fmt(n*qty*TOOLS[tool].sulfur) + TXT[L].sulfurSuffix;
     let extra = 0;
     if(useDuds){
@@ -542,19 +572,21 @@ function updateRaid(){
       if(tool==='beancan') extra = Math.ceil(n*qty/7);
     }
     document.getElementById('raid-duds').textContent = extra ? '+' + extra + TXT[L].extraSuffix : '—';
-    document.getElementById('raid-note').textContent = extra ? TXT[L].noteDuds : '';
+    let noteTxt = extra ? TXT[L].noteDuds : '';
+    if(qty > 1) noteTxt = (noteTxt ? noteTxt + ' ' : '') + TXT[L].noteTargets.replace('{n}', fmt(qty));
+    document.getElementById('raid-note').textContent = noteTxt;
     let rows = '<tr><th>'+TXT[L].thMethod+'</th><th>'+TXT[L].thAmount+'</th><th>'+TXT[L].thSulfur+'</th></tr>';
     let bestSulfur = Infinity;
     Object.keys(TOOLS).forEach(k=>{
       const c = t[k];
       if(c===null) return;
-      bestSulfur = Math.min(bestSulfur, c*TOOLS[k].sulfur);
+      bestSulfur = Math.min(bestSulfur, c*TOOLS[k].sulfur*qty);
     });
     Object.keys(TOOLS).forEach(k=>{
       const c = t[k];
       if(c===null) return;
-      const s = c*TOOLS[k].sulfur;
-      rows += '<tr'+(s===bestSulfur?' class="best"':'')+'><td>'+TOOLS[k][L]+'</td><td>'+fmt(c*qty)+' '+TXT[L].pcs+'</td><td>'+fmt(s*qty)+'</td></tr>';
+      const s = c*TOOLS[k].sulfur*qty;
+      rows += '<tr'+(s===bestSulfur?' class="best"':'')+'><td>'+TOOLS[k][L]+'</td><td>'+fmt(c*qty)+' '+TXT[L].pcs+'</td><td>'+fmt(s)+'</td></tr>';
     });
     document.getElementById('raid-cmp').innerHTML = rows;
     const combo = cheapest(t.hp, t.dmg, qty);
@@ -562,7 +594,7 @@ function updateRaid(){
     if(combo){
       co.innerHTML = '<span></span><b>'+fmt(combo.sulfur)+TXT[L].sulfurSuffix+'</b>';
       co.querySelector('span').textContent = combo.text;
-      document.getElementById('combo-note').textContent = qty>1 ? TXT[L].comboQty.replace('{n}', fmt(qty)) : TXT[L].comboOk;
+      document.getElementById('combo-note').textContent = TXT[L].comboOk;
     } else {
       co.innerHTML = '<span>—</span><b>—</b>';
       document.getElementById('combo-note').textContent = TXT[L].comboNo;
@@ -601,11 +633,31 @@ function updatePvp(){
 }
 
 document.addEventListener('change', e=>{
-  if(['target','tool','qty'].includes(e.target.id) || e.target.id==='duds') updateRaid();
+  if(e.target.id==='targetCount') getQty(false);
+  if(['target','tool','targetCount'].includes(e.target.id) || e.target.id==='duds') updateRaid();
   if(['weapon','zone','headgear','chest1','chest2','legs1','legs2'].includes(e.target.id)){ if(e.target.id!=='weapon'&&e.target.id!=='zone') hazmatOn=false; updatePvp(); }
 });
+document.getElementById('targetCount').addEventListener('input', ()=>updateRaid(true));
+
+// снегопад
+(function(){
+  const box = document.querySelector('.snow');
+  if(!box) return;
+  const n = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 70;
+  for(let i=0;i<n;i++){
+    const f = document.createElement('i');
+    const size = 1.5 + Math.random()*3.5;
+    f.style.width = f.style.height = size.toFixed(1)+'px';
+    f.style.left = (Math.random()*100).toFixed(2)+'%';
+    const dur = 9 + Math.random()*18;
+    f.style.animationDuration = dur.toFixed(1)+'s';
+    f.style.animationDelay = (-Math.random()*dur).toFixed(1)+'s';
+    f.style.opacity = (0.25 + Math.random()*0.55).toFixed(2);
+    f.style.setProperty('--dx', (Math.random()*8-4).toFixed(1)+'vw');
+    box.appendChild(f);
+  }
+})();
 let hazmatOn = false;
-document.getElementById('qty').addEventListener('input', updateRaid);
 document.querySelectorAll('[data-preset]').forEach(b=> b.addEventListener('click', ()=>{
   const pr = PRESETS[b.dataset.preset];
   hazmatOn = !!pr.hazmat;
