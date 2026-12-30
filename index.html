@@ -27,7 +27,20 @@
   html{scroll-behavior:smooth}
   body{margin:0; background:var(--bg); color:var(--text);
     font-family:"PT Sans",Arial,sans-serif; font-size:16px; line-height:1.55}
-  .wrap{max-width:980px; margin:0 auto; padding:0 20px}
+  body::before{content:''; position:fixed; inset:0; z-index:-2;
+    background:url('winter-bg.jpg') center/cover no-repeat;
+    animation:drift 70s ease-in-out infinite alternate}
+  body::after{content:''; position:fixed; inset:0; z-index:-1;
+    background:linear-gradient(rgba(15,17,20,.84),rgba(15,17,20,.92))}
+  @keyframes drift{from{transform:scale(1)}to{transform:scale(1.09)}}
+  .snow{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  .flake{position:absolute; top:-12px; color:#fff; opacity:.75; animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(112vh) rotate(60deg)}}
+  @media(prefers-reduced-motion:reduce){
+    body::before{animation:none}
+    .snow{display:none}
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:0 20px; position:relative}
   header{padding:56px 0 26px; border-bottom:1px solid var(--border)}
   .logo{display:flex; align-items:center; gap:14px}
   .logo h1{font-size:34px; margin:0; letter-spacing:1px; text-transform:uppercase}
@@ -39,9 +52,9 @@
   nav a{color:var(--muted); text-decoration:none; padding:6px 12px; border-radius:6px;
     font-size:15px; transition:.2s}
   nav a:hover{color:var(--text); background:var(--panel2)}
-  #langBtn{margin-left:auto; flex:none; background:var(--panel2); border:1px solid var(--border);
-    color:var(--text); border-radius:8px; padding:6px 14px; font-size:14px; font-weight:bold;
-    letter-spacing:1px; cursor:pointer; transition:.2s; font-family:inherit}
+  #langBtn{margin-left:auto; background:var(--panel2); color:var(--text);
+    border:1px solid var(--border); border-radius:8px; padding:6px 14px;
+    font-size:14px; cursor:pointer; font-weight:bold; letter-spacing:1px}
   #langBtn:hover{border-color:var(--accent); color:var(--accent)}
   section{padding:44px 0 10px}
   h2{font-size:26px; margin:0 0 6px; display:flex; align-items:center; gap:10px}
@@ -53,7 +66,7 @@
   @media(max-width:760px){.cols{grid-template-columns:1fr}}
   label{display:block; font-size:13.5px; color:var(--muted); margin:14px 0 4px;
     text-transform:uppercase; letter-spacing:.5px}
-  select,input[type=number],input[type=checkbox]{background:var(--panel2); color:var(--text);
+  select,input[type=checkbox]{background:var(--panel2); color:var(--text);
     border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:15.5px;
     width:100%; font-family:inherit}
   select:focus,button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
@@ -61,15 +74,17 @@
   .chip{background:var(--panel2); border:1px solid var(--border); color:var(--text);
     border-radius:20px; padding:6px 13px; font-size:13.5px; cursor:pointer; transition:.2s}
   .chip:hover{border-color:var(--accent); color:var(--accent)}
+  .chip.on{border-color:var(--accent); color:var(--accent)}
   .result{background:var(--panel2); border:1px solid var(--border); border-radius:12px;
     padding:20px; margin-top:16px}
   .big{font-size:40px; font-weight:bold; color:var(--accent); line-height:1.1;
     font-variant-numeric:tabular-nums}
   .big small{font-size:16px; color:var(--muted); font-weight:normal}
   .kv{display:flex; justify-content:space-between; gap:12px; padding:7px 0;
-    border-bottom:1px dashed var(--border); font-size:15px}
+    border-bottom:1px dashed var(--border); font-size:15px; align-items:center}
   .kv:last-child{border-bottom:none}
   .kv b{font-variant-numeric:tabular-nums}
+  .kv .ic{width:24px;height:24px}
   table{width:100%; border-collapse:collapse; font-size:14.5px;
     font-variant-numeric:tabular-nums}
   th,td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap}
@@ -82,34 +97,18 @@
   .tag.loot{border-color:#8a6d3b; color:#d8b56a}
   .note{font-size:13.5px; color:var(--muted); margin-top:12px}
   .note b{color:var(--text)}
+  .ic{width:22px; height:22px; vertical-align:-5px; margin-right:7px; border-radius:4px}
+  .ic-big{width:32px; height:32px; vertical-align:-8px; margin-right:8px; border-radius:5px}
   .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s, transform .6s}
   .reveal.on{opacity:1; transform:none}
   @media(prefers-reduced-motion:reduce){.reveal{opacity:1; transform:none; transition:none}
     html{scroll-behavior:auto}}
   footer{border-top:1px solid var(--border); margin-top:50px; padding:26px 0 40px;
     color:var(--muted); font-size:13.5px}
-  .free{display:inline-block; width:9px; height:9px; border-radius:2px;
-    background:var(--accent); margin-right:7px; opacity:.7}
-
-  /* зимний фон */
-  .bg-scene{position:fixed; inset:-80px; z-index:-2;
-    background:url("winter-bg.jpg") center/cover no-repeat var(--bg);
-    animation:bgDrift 70s ease-in-out infinite alternate; will-change:transform}
-  .bg-tint{position:fixed; inset:0; z-index:-1;
-    background:linear-gradient(180deg, rgba(23,25,28,.80), rgba(23,25,28,.88) 60%, rgba(23,25,28,.94))}
-  .snow{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
-  .snow i{position:absolute; top:-12px; border-radius:50%;
-    background:rgba(255,255,255,.85); animation:fall linear infinite}
-  @keyframes fall{to{transform:translate3d(var(--dx,0),110vh,0)}}
-  @keyframes bgDrift{from{transform:scale(1.06) translate3d(-1.2%,0,0)}
-    to{transform:scale(1.13) translate3d(1.2%,-1%,0)}}
-  @media(prefers-reduced-motion:reduce){.bg-scene{animation:none}.snow{display:none}}
 </style>
 </head>
 <body>
-<div class="bg-scene" aria-hidden="true"></div>
-<div class="bg-tint" aria-hidden="true"></div>
-<div class="snow" aria-hidden="true"></div>
+<div class="snow" id="snow"></div>
 
 <header>
   <div class="wrap">
@@ -125,36 +124,37 @@
       </svg>
       <h1>Raid<span>Calc</span></h1>
     </div>
-    <p class="sub" data-i18n="sub"></p>
+    <p class="sub" data-i="sub">Калькулятор урона по броне и расхода взрывчатки на рейд в Rust. Считаем серу, C4, ракеты, сачели, выстрелы до смерти и демонтаж инструментами — по цифрам свежих патчей.</p>
   </div>
 </header>
 
 <nav>
   <div class="wrap">
-    <a href="#raid" data-i18n="navRaid"></a>
-    <a href="#pvp" data-i18n="navPvp"></a>
-    <a href="#tables" data-i18n="navTables"></a>
-    <button id="langBtn" type="button" title="Switch language"></button>
+    <a href="#raid" data-i="nav_raid">Калькулятор рейда</a>
+    <a href="#pvp" data-i="nav_pvp">Оружие против брони</a>
+    <a href="#demo" data-i="nav_demo">Демонтаж инструментами</a>
+    <a href="#tables" data-i="nav_tables">Справочные таблицы</a>
+    <button id="langBtn" aria-label="Switch language">EN</button>
   </div>
 </nav>
 
 <section id="raid">
   <div class="wrap">
-    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="9" width="14" height="12" rx="2" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="6" y1="9" x2="6" y2="5" stroke="#e07b39" stroke-width="2"/><line x1="12" y1="9" x2="12" y2="5" stroke="#e07b39" stroke-width="2"/><line x1="16" y1="14" x2="24" y2="14" stroke="#c8472e" stroke-width="2"/></svg><span data-i18n="hRaid"></span></h2>
-    <p class="lead" data-i18n="leadRaid"></p>
+    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="9" width="14" height="12" rx="2" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="6" y1="9" x2="6" y2="5" stroke="#e07b39" stroke-width="2"/><line x1="12" y1="9" x2="12" y2="5" stroke="#e07b39" stroke-width="2"/><line x1="16" y1="14" x2="24" y2="14" stroke="#c8472e" stroke-width="2"/></svg><span data-i="h_raid">Калькулятор рейда</span></h2>
+    <p class="lead" data-i="lead_raid">Выбери преграду и взрывчатку — получишь количество, расход серы и самую дешёвую комбинацию. Пули стены почти не ломают: рейд считается только по взрывчатке.</p>
 
     <div class="panel">
       <div class="cols">
         <div>
-          <label for="target" data-i18n="lblTarget"></label>
+          <label for="target" data-i="l_target">Преграда</label>
           <select id="target"></select>
-          <label for="tool" data-i18n="lblTool"></label>
+          <label for="tool" data-i="l_tool">Взрывчатка</label>
           <select id="tool"></select>
-          <label for="targetCount" data-i18n="lblTargets"></label>
-          <input type="number" id="targetCount" min="1" max="50" step="1" value="1" inputmode="numeric">
+          <label for="targetCount" data-i="l_count">Количество преград</label>
+          <input type="number" id="targetCount" min="1" max="50" step="1" value="1">
           <div class="btnrow">
             <label style="display:flex; align-items:center; gap:8px; margin:4px 0 0; text-transform:none; font-size:14.5px; color:var(--text)">
-              <input type="checkbox" id="duds" style="width:auto"><span data-i18n="chkDuds"></span>
+              <input type="checkbox" id="duds" style="width:auto"> <span data-i="l_duds">учитывать осечки</span>
             </label>
           </div>
         </div>
@@ -162,8 +162,8 @@
           <div class="result">
             <div class="big" id="raid-count">—</div>
             <div style="color:var(--muted); margin-bottom:10px" id="raid-target">—</div>
-            <div class="kv"><span data-i18n="kvSulfur"></span><b id="raid-sulfur">—</b></div>
-            <div class="kv"><span data-i18n="kvDuds"></span><b id="raid-duds">—</b></div>
+            <div class="kv"><span data-i="sulfur">Сера</span><b id="raid-sulfur">—</b></div>
+            <div class="kv"><span data-i="with_duds">С учётом осечек</span><b id="raid-duds">—</b></div>
             <div class="note" id="raid-note"></div>
           </div>
         </div>
@@ -171,59 +171,63 @@
     </div>
 
     <div class="panel reveal">
-      <h3 style="margin:2px 0 12px; font-size:18px" data-i18n="hAll"></h3>
+      <h3 style="margin:2px 0 12px; font-size:18px" data-i="h_ways">Все способы по выбранной преграде</h3>
       <div class="tbl"><table id="raid-cmp"></table></div>
       <div class="note" id="combo-note"></div>
     </div>
 
     <div class="panel reveal">
-      <h3 style="margin:2px 0 10px; font-size:18px" data-i18n="hCheapest"></h3>
-      <p class="note" style="margin-top:0" data-i18n="cheapestIntro"></p>
+      <h3 style="margin:2px 0 10px; font-size:18px" data-i="h_mix">Самая дешёвая смесь</h3>
+      <p class="note" style="margin-top:0" data-i="mix_note">Комбинация разных взрывчаток, которой хватает на преграду по минимуму серы. Смешивать обычно выгодно: последний заряд почти всегда уходит впустую, а разрывные патроны добивают остаток за копейки.</p>
       <div class="kv" id="combo-out"><span>—</span><b>—</b></div>
     </div>
 
-    <p class="note" data-i18n-html="raidNote"></p>
+    <p class="note" data-i="side_note">Урон разрывных патронов указан с сильной стороны стены. С слабой (внутренней, с рамой) их нужно меньше: на каменную стену 167 вместо 185. C4, ракетам и сачелям сторона не важна. Сачели дают осечку в ~20% случаев, бобовки — в ~15%.</p>
   </div>
 </section>
 
 <section id="pvp">
   <div class="wrap">
-    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L18 8 L18 15 C18 19 13 24 13 24 C13 24 8 19 8 15 L8 8 Z" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="13" y1="11" x2="13" y2="17" stroke="#c8472e" stroke-width="2"/><line x1="10" y1="14" x2="16" y2="14" stroke="#c8472e" stroke-width="2"/></svg><span data-i18n="hPvp"></span></h2>
-    <p class="lead" data-i18n="leadPvp"></p>
+    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L18 8 L18 15 C18 19 13 24 13 24 C13 24 8 19 8 15 L8 8 Z" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="13" y1="11" x2="13" y2="17" stroke="#c8472e" stroke-width="2"/><line x1="10" y1="14" x2="16" y2="14" stroke="#c8472e" stroke-width="2"/></svg><span data-i="h_pvp">Оружие против брони</span></h2>
+    <p class="lead" data-i="lead_pvp">Урон считается так: база оружия × множитель зоны × (1 − защита зоны). Защита слоёв складывается: нагрудник 25% + худи 20% = 45% корпуса. Голова у пулевого оружия принимает ×2.</p>
 
     <div class="panel">
-      <div class="btnrow">
-        <button class="chip" data-preset="naked" data-i18n="chipNaked"></button>
-        <button class="chip" data-preset="bone" data-i18n="chipBone"></button>
-        <button class="chip" data-preset="roadsign" data-i18n="chipRoadsign"></button>
-        <button class="chip" data-preset="metal" data-i18n="chipMetal"></button>
-        <button class="chip" data-preset="ballistic" data-i18n="chipBallistic"></button>
-        <button class="chip" data-preset="heavy" data-i18n="chipHeavy"></button>
-        <button class="chip" data-preset="hazmat" data-i18n="chipHazmat"></button>
+      <div class="btnrow" id="presetRow">
+        <button class="chip" data-preset="naked" data-i="p_naked">Голый</button>
+        <button class="chip" data-preset="bone" data-i="p_bone">Костяной сет</button>
+        <button class="chip" data-preset="roadsign" data-i="p_roadsign">Банка + знаки</button>
+        <button class="chip" data-preset="metal" data-i="p_metal">Металл-кит</button>
+        <button class="chip" data-preset="ballistic" data-i="p_ballistic">Баллистика (лут)</button>
+        <button class="chip" data-preset="heavy" data-i="p_heavy">Тяжёлая броня</button>
+        <button class="chip" data-preset="hazmat" data-i="p_hazmat">Хазмат</button>
       </div>
       <div class="cols">
         <div>
-          <label for="weapon" data-i18n="lblWeapon"></label>
+          <label for="weapon" data-i="l_weapon">Оружие</label>
           <select id="weapon"></select>
-          <label for="zone" data-i18n="lblZone"></label>
-          <select id="zone"></select>
-          <label for="headgear" data-i18n="lblHead"></label>
+          <label for="zone" data-i="l_zone">Зона попадания</label>
+          <select id="zone">
+            <option value="head" data-i="z_head">Голова (×2,0)</option>
+            <option value="chest" selected data-i="z_chest">Корпус (×1,0)</option>
+            <option value="legs" data-i="z_legs">Ноги (×0,75)</option>
+          </select>
+          <label for="headgear" data-i="l_head">Голова</label>
           <select id="headgear"></select>
-          <label for="chest1" data-i18n="lblChest1"></label>
+          <label for="chest1" data-i="l_chest1">Корпус — нижний слой (одежда)</label>
           <select id="chest1"></select>
-          <label for="chest2" data-i18n="lblChest2"></label>
+          <label for="chest2" data-i="l_chest2">Корпус — верхний слой (броня)</label>
           <select id="chest2"></select>
-          <label for="legs1" data-i18n="lblLegs1"></label>
+          <label for="legs1" data-i="l_legs1">Ноги — нижний слой</label>
           <select id="legs1"></select>
-          <label for="legs2" data-i18n="lblLegs2"></label>
+          <label for="legs2" data-i="l_legs2">Ноги — верхний слой (броня)</label>
           <select id="legs2"></select>
         </div>
         <div>
           <div class="result">
             <div class="big" id="pvp-dmg">—</div>
             <div style="color:var(--muted)" id="pvp-zone">—</div>
-            <div class="kv" style="margin-top:10px"><span data-i18n="shotsToKill"></span><b id="pvp-shots">—</b></div>
-            <div class="kv"><span data-i18n="sameNaked"></span><b id="pvp-naked">—</b></div>
+            <div class="kv" style="margin-top:10px"><span data-i="shots">Выстрелов до смерти</span><b id="pvp-shots">—</b></div>
+            <div class="kv"><span data-i="naked_shots">Так же по голому телу</span><b id="pvp-naked">—</b></div>
             <div id="pvp-warn" class="note"></div>
           </div>
           <div class="result">
@@ -235,184 +239,230 @@
   </div>
 </section>
 
+<section id="demo">
+  <div class="wrap">
+    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 20 L14 10 L17 13 L7 23 Z" fill="none" stroke="#e07b39" stroke-width="2"/><path d="M14 10 L20 4 M17 5 L21 9" stroke="#e07b39" stroke-width="2" fill="none"/></svg><span data-i="h_demo">Демонтаж инструментами</span></h2>
+    <p class="lead" data-i="lead_demo">Сколько ударов, минут и инструментов уйдёт на стену с мягкой и жёсткой стороны — без серы. Мягкая сторона — внутренняя (с ровной рамой). Цифры по файлам сборки 26921919.</p>
+
+    <div class="panel">
+      <div class="cols">
+        <div>
+          <label for="demoTarget" data-i="l_demo_target">Преграда</label>
+          <select id="demoTarget"></select>
+          <label data-i="l_side">Сторона</label>
+          <div class="btnrow">
+            <button class="chip on" id="sideSoft" data-i="b_soft">Мягкая</button>
+            <button class="chip" id="sideHard" data-i="b_hard">Жёсткая</button>
+          </div>
+          <p class="note" data-i="demo_note1">Колонка «Износится» — сколько инструментов сломается. Отбойник и бензопила тратят топливо, отбойнику нужен верстак.</p>
+        </div>
+        <div>
+          <div class="result">
+            <div class="big" id="demo-fast">—</div>
+            <div style="color:var(--muted); margin-bottom:8px" id="demo-fast-name">—</div>
+            <div class="kv"><span data-i="d_hits">Ударов</span><b id="demo-fast-hits">—</b></div>
+            <div class="kv"><span data-i="d_time">Время</span><b id="demo-fast-time">—</b></div>
+            <div class="kv"><span data-i="d_worn">Износится</span><b id="demo-fast-worn">—</b></div>
+            <div class="note" id="demo-fast-note"></div>
+          </div>
+        </div>
+      </div>
+      <div class="tbl" style="margin-top:14px"><table id="demo-tbl"></table></div>
+      <p class="note" data-i="demo_note2">Отбойник и бензопила расходуют низкосортное топливо; у отбойника время удара мало, но износ высокий. Самодельные патроны и картечь считаются выстрелами: с мягкой стороны камень принимает 1% урона пулей, с жёсткой 0,5%.</p>
+    </div>
+  </div>
+</section>
+
 <section id="tables">
   <div class="wrap">
-    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="4" width="20" height="18" rx="2" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="3" y1="10" x2="23" y2="10" stroke="#e07b39" stroke-width="2"/><line x1="3" y1="16" x2="23" y2="16" stroke="#e07b39" stroke-width="2"/></svg><span data-i18n="hTables"></span></h2>
+    <h2><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="4" width="20" height="18" rx="2" fill="none" stroke="#e07b39" stroke-width="2"/><line x1="3" y1="10" x2="23" y2="10" stroke="#e07b39" stroke-width="2"/><line x1="3" y1="16" x2="23" y2="16" stroke="#e07b39" stroke-width="2"/></svg><span data-i="h_tables">Справочные таблицы</span></h2>
 
     <div class="panel reveal">
-      <h3 style="margin:2px 0 12px; font-size:18px" data-i18n="hExploTbl"></h3>
+      <h3 style="margin:2px 0 12px; font-size:18px" data-i="h_fullraid">Расход взрывчатки (сильная сторона, вплотную)</h3>
       <div class="tbl"><table id="full-raid"></table></div>
-      <p class="note" data-i18n-html="tblRaidNote"></p>
+      <p class="note" data-i="fullraid_note">Сера: C4 — 2 200, ракета — 1 400, сачель — 480, бобовка — 120, разрывной патрон — 25. Двойные двери, треугольные люки и решётки пола ломаются как одинарные двери и люки того же материала, ступени и лестницы — как стены. Осечки сачелей и бобовок не учтены.</p>
     </div>
 
     <div class="panel reveal">
-      <h3 style="margin:2px 0 12px; font-size:18px" data-i18n="hWeaponsTbl"></h3>
+      <h3 style="margin:2px 0 12px; font-size:18px" data-i="h_fullweapons">Урон оружия (в корпус без брони)</h3>
       <div class="tbl"><table id="full-weapons"></table></div>
-      <p class="note" data-i18n-html="tblWeaponsNote"></p>
+      <p class="note" data-i="fullweapons_note">У дробовиков, луков и гвоздемёта свои множители головы — в калькулятор они не включены. Цифры ванильные; на серверах с изменённым уроном всё будет отличаться.</p>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <p data-i18n-html="footer"></p>
+    <p data-i="footer">Данные: таблица рейда Magic Rust (сборка 25824448), rust.wiki по демонтажу (сборка 26921919, декабрь 2026), гайды Rustolom, RustFind и Timesaver. Иконки предметов — RustLabs (rustlabs.com). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены.</p>
   </div>
 </footer>
 
 <script>
-let L = (function(){
-  try{
-    const saved = localStorage.getItem('rc-lang');
-    if(saved === 'ru' || saved === 'en') return saved;
-  }catch(e){}
-  const b = (navigator.language || 'en').toLowerCase();
-  return b.startsWith('ru') ? 'ru' : 'en';
-})();
-
-const TXT = {
-ru:{
-  docTitle:'RAID CALC — калькулятор урона и рейда Rust',
-  sub:'Калькулятор урона по броне и расхода взрывчатки на рейд в Rust. Считаем серу, C4, ракеты, сачели и выстрелы до смерти — по цифрам свежих патчей.',
-  navRaid:'Калькулятор рейда', navPvp:'Оружие против брони', navTables:'Справочные таблицы',
-  hRaid:'Калькулятор рейда', hPvp:'Оружие против брони', hTables:'Справочные таблицы',
-  leadRaid:'Выбери преграду и взрывчатку — получишь количество, расход серы и самую дешёвую комбинацию. Пули стены почти не ломают: рейд считается только по взрывчатке.',
-  lblTarget:'Преграда', lblTool:'Взрывчатка', chkDuds:'учитывать осечки', lblTargets:'Количество преград',
-  noteTargets:'Расчёт для {n} преград: количество, сера и запас умножены на это число; смесь подобрана на одну преграду и масштабирована.',
-  resUndef:'нет данных', pcs:'шт.',
-  kvSulfur:'Сера', kvDuds:'С учётом осечек', sulfurSuffix:' серы', extraSuffix:' запасн.',
-  noteNodata:'Эту преграду этой взрывчаткой лучше не брать — см. таблицу способов ниже.',
-  noteDuds:'Осечки: сачели ~20%, бобовки ~15%. Закладывай запас.',
-  hAll:'Все способы по выбранной преграде',
-  thMethod:'Способ', thAmount:'Количество', thSulfur:'Сера',
-  hCheapest:'Самая дешёвая смесь',
-  cheapestIntro:'Комбинация разных взрывчаток, которой хватает на преграду по минимуму серы. Смешивать обычно выгодно: последний заряд почти всегда уходит впустую, а разрывные патроны добивают остаток за копейки.',
-  comboOk:'Оценка: количества подобраны под HP преграды, сера посчитана по базовым рецептам. Осечки не учтены.',
-  comboNo:'Достоверных цифр по всем видам урона для этой преграды мало, смесь не считаем. Бери самый дешёвый вариант из таблицы способов выше.',
-  raidNote:'Урон разрывных патронов указан с сильной стороны стены. С <b>слабой</b> (внутренней, с рамой) их нужно меньше: на каменную стену 167 вместо 185. C4, ракетам и сачелям сторона не важна. Сачели дают осечку в ~20% случаев, бобовки — в ~15%.',
-  leadPvp:'Урон считается так: база оружия × множитель зоны × (1 − защита зоны). Защита слоёв складывается: нагрудник 25% + худи 20% = 45% корпуса. Голова у пулевого оружия принимает ×2.',
-  lblWeapon:'Оружие', lblZone:'Зона попадания', lblHead:'Голова',
-  lblChest1:'Корпус — нижний слой (одежда)', lblChest2:'Корпус — верхний слой (броня)',
-  lblLegs1:'Ноги — нижний слой', lblLegs2:'Ноги — верхний слой (броня)',
-  chipNaked:'Голый', chipBone:'Костяной сет', chipRoadsign:'Банка + знаки',
-  chipMetal:'Металл-кит', chipBallistic:'Баллистика (лут)', chipHeavy:'Тяжёлая броня', chipHazmat:'Хазмат',
-  dmgPerShot:'урона за выстрел', dmgShort:'урона',
-  shotsToKill:'Выстрелов до смерти', sameNaked:'Так же по голому телу', shotsShort:' выстр.',
-  thZone:'Зона', thProt:'Защита', thDmg:'Урон', thShots:'Выстрелов',
-  hazmatWarn:'Костюм химзащиты занимает все слоты сразу: 30% на всё тело, комбинации с бронёй не работают.',
-  hExploTbl:'Расход взрывчатки (сильная сторона, вплотную)', thTarget:'Цель',
-  tblRaidNote:'Сера: C4 — 2 200, ракета — 1 400, сачель — 480, бобовка — 120, разрывной патрон — 25. Двойные двери, треугольные люки и решётки пола ломаются как одинарные двери и люки того же материала, ступени и лестницы — как стены. Осечки сачелей и бобовок не учтены.',
-  hWeaponsTbl:'Урон оружия (в корпус без брони)',
-  thWeapon:'Оружие', thRpm:'Выстрелов/мин', thWhere:'Где взять', tagLoot:'лут',
-  tblWeaponsNote:'У дробовиков, луков и гвоздемёта свои множители головы — в калькулятор они не включены. Цифры ванильные; на серверах с изменённым уроном всё будет отличаться.',
-  footer:'Данные: таблица рейда Magic Rust (сборка игры 25824448 от 22.12.2026), гайды Rustolom и RustFind (2026). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены.'
-},
-en:{
-  docTitle:'RAID CALC — Rust raid and damage calculator',
-  sub:'Damage calculator vs armour and explosive cost for raiding in Rust. We count sulfur, C4, rockets, satchels and shots to kill — using numbers from recent patches.',
-  navRaid:'Raid calculator', navPvp:'Weapons vs armour', navTables:'Reference tables',
-  hRaid:'Raid calculator', hPvp:'Weapons vs armour', hTables:'Reference tables',
-  leadRaid:'Pick a target and an explosive — you get the amount, sulfur cost and the cheapest combo. Bullets barely scratch walls: raiding is all about explosives.',
-  lblTarget:'Target', lblTool:'Explosive', chkDuds:'account for misfires', lblTargets:'Number of targets',
-  noteTargets:'Calculated for {n} targets: counts, sulfur and spares are multiplied; the mix is optimized for one target and scaled.',
-  resUndef:'no data', pcs:'pcs.',
-  kvSulfur:'Sulfur', kvDuds:'With misfires', sulfurSuffix:' sulfur', extraSuffix:' spare',
-  noteNodata:'Better not to use this explosive on this target — see the methods table below.',
-  noteDuds:'Misfires: satchels ~20%, beancans ~15%. Budget a reserve.',
-  hAll:'All methods for the chosen target',
-  thMethod:'Method', thAmount:'Amount', thSulfur:'Sulfur',
-  hCheapest:'Cheapest mix',
-  cheapestIntro:'A combination of different explosives that gets through the target on minimal sulfur. Mixing usually pays off: the last charge almost always goes to waste, and explo ammo finishes the remainder for pennies.',
-  comboOk:'Estimate: amounts fitted to the target\u2019s HP, sulfur counted from base recipes. Misfires not included.',
-  comboNo:'Not enough reliable damage numbers for this target, so no mix here. Use the cheapest option from the methods table above.',
-  raidNote:'Explo ammo damage is given for the strong side of the wall. On the <b>weak</b> side (inner, with the frame) you need fewer: 167 instead of 185 for a stone wall. C4, rockets and satchels don\u2019t care about the side. Satchels misfire in ~20% of cases, beancans in ~15%.',
-  leadPvp:'Damage math: weapon base \u00d7 zone multiplier \u00d7 (1 \u2212 zone protection). Layer protection adds up: chest plate 25% + hoodie 20% = 45% for the body. Bullet weapons deal \u00d72 to the head.',
-  lblWeapon:'Weapon', lblZone:'Hit zone', lblHead:'Head',
-  lblChest1:'Body — lower layer (clothes)', lblChest2:'Body — upper layer (armour)',
-  lblLegs1:'Legs — lower layer', lblLegs2:'Legs — upper layer (armour)',
-  chipNaked:'Naked', chipBone:'Bone set', chipRoadsign:'Can + roadsigns',
-  chipMetal:'Metal kit', chipBallistic:'Ballistic (loot)', chipHeavy:'Heavy plate', chipHazmat:'Hazmat',
-  dmgPerShot:'damage per shot', dmgShort:'dmg',
-  shotsToKill:'Shots to kill', sameNaked:'Same on naked body', shotsShort:' shots',
-  thZone:'Zone', thProt:'Protection', thDmg:'Damage', thShots:'Shots',
-  hazmatWarn:'The hazmat suit occupies all slots at once: 30% for the whole body, combinations with armour don\u2019t work.',
-  hExploTbl:'Explosive cost (strong side, point-blank)', thTarget:'Target',
-  tblRaidNote:'Sulfur: C4 — 2,200, rocket — 1,400, satchel — 480, beancan — 120, explo ammo — 25. Double doors, triangular hatches and floor grates break like single doors and hatches of the same material, stairs and steps — like walls. Satchel and beancan misfires are not included.',
-  hWeaponsTbl:'Weapon damage (to bare chest)',
-  thWeapon:'Weapon', thRpm:'Shots/min', thWhere:'Where to get', tagLoot:'loot',
-  tblWeaponsNote:'Shotguns, bows and the nailgun have their own headshot multipliers — they are not included in the calculator. Numbers are vanilla; on servers with modified damage everything will differ.',
-  footer:'Data: Magic Rust raid table (game build 25824448, Dec 22, 2026), Rustolom and RustFind guides (2026). Facepunch tweaks values with patches — before an important raid, double-check in game. The 40mm rocket, MLRS and other rare tools are not included.'
-}};
+const ICON = s => 'https://rustlabs.com/img/items180/' + s + '.png';
+const ICON2 = s => 'https://www.rustedit.io/images/imagelibrary/' + s + '.png';
+function icImg(short, cls){
+  return '<img class="' + (cls||'ic') + '" alt="" loading="lazy" src="' + ICON(short) +
+    '" data-alt="' + ICON2(short) + '" onerror="icErr(this)">';
+}
+function icErr(el){
+  const alt = el.getAttribute('data-alt');
+  if(alt){ el.removeAttribute('data-alt'); el.src = alt; }
+  else { el.style.display = 'none'; }
+}
 
 const TOOLS = {
-  c4:{ru:'C4', en:'C4', label:{ru:'C4 (заряд С-4)', en:'C4 charge'}, sulfur:2200, dudP:0},
-  rocket:{ru:'Ракета', en:'Rocket', label:{ru:'Ракета', en:'Rocket'}, sulfur:1400, dudP:0},
-  satchel:{ru:'Сачель', en:'Satchel', label:{ru:'Сачель', en:'Satchel'}, sulfur:480, dudP:0.2},
-  beancan:{ru:'Бобовка', en:'Beancan', label:{ru:'Бобовка (бобовая граната)', en:'Beancan grenade'}, sulfur:120, dudP:0.15},
-  explo:{ru:'Разрывные', en:'Explo ammo', label:{ru:'Разрывной патрон 5.56 (из АК до 20 м)', en:'5.56 explo ammo (from AK up to 20 m)'}, sulfur:25, dudP:0}
+  c4:{ru:'C4 (заряд С-4)', en:'C4', short:'explosive.timed', sulfur:2200, dudP:0},
+  rocket:{ru:'Ракета', en:'Rocket', short:'ammo.rocket.basic', sulfur:1400, dudP:0},
+  satchel:{ru:'Сачель', en:'Satchel charge', short:'explosive.satchel', sulfur:480, dudP:0.2},
+  beancan:{ru:'Бобовка (бобовая граната)', en:'Beancan grenade', short:'grenade.beancan', sulfur:120, dudP:0.15},
+  explo:{ru:'Разрывной патрон 5.56 (из АК до 20 м)', en:'Explosive 5.56 (AK, up to 20 m)', short:'ammo.rifle.explosive', sulfur:25, dudP:0},
+  molotov:{ru:'Коктейль Молотова', en:'Molotov cocktail', short:'molotovcocktail', sulfur:0, fuel:50, dudP:0, fireWood:true},
+  f1:{ru:'Граната F1', en:'F1 grenade', short:'grenade.f1', sulfur:60, dudP:0},
+  furret:{ru:'Огненная турель', en:'Flame turret', short:'flameturret', sulfur:0, fuel:100, dudP:0, fireWood:true}
 };
 const RAID = {
-  wood_wall:{name:{ru:'Деревянная стена', en:'Wooden wall'}, hp:250, c4:1, rocket:2, satchel:3, beancan:13, explo:47,
-    dmg:{c4:550, rocket:247, satchel:91, beancan:250/13, explo:250/47}},
-  stone_wall:{name:{ru:'Каменная стена', en:'Stone wall'}, hp:500, c4:2, rocket:4, satchel:10, beancan:46, explo:185,
+  wood_wall:{ru:'Деревянная стена', en:'Wood wall', hp:250, c4:1, rocket:2, satchel:3, beancan:13, explo:47, molotov:4, f1:60, furret:196,
+    dmg:{c4:550, rocket:247, satchel:91, beancan:250/13, explo:250/47, molotov:62.5, f1:250/60, furret:1.2755}},
+  stone_wall:{ru:'Каменная стена', en:'Stone wall', hp:500, c4:2, rocket:4, satchel:10, beancan:46, explo:185,
     dmg:{c4:275, rocket:137.7, satchel:51.5, beancan:500/46, explo:500/185}, softExplo:167},
-  metal_wall:{name:{ru:'Металлическая стена', en:'Sheet metal wall'}, hp:1000, c4:4, rocket:8, satchel:23, beancan:112, explo:400,
+  metal_wall:{ru:'Металлическая стена', en:'Sheet metal wall', hp:1000, c4:4, rocket:8, satchel:23, beancan:112, explo:400,
     dmg:{c4:275, rocket:137.6, satchel:43.5, beancan:1000/112, explo:2.5}},
-  armored_wall:{name:{ru:'МВК стена', en:'Armored wall'}, hp:2000, c4:8, rocket:15, satchel:46, beancan:223, explo:799,
+  armored_wall:{ru:'МВК стена', en:'Armored wall', hp:2000, c4:8, rocket:15, satchel:46, beancan:223, explo:799,
     dmg:{c4:275, rocket:137.6, satchel:2000/46, beancan:2000/223, explo:2.5}},
-  wood_door:{name:{ru:'Деревянная дверь', en:'Wooden door'}, hp:200, c4:1, rocket:1, satchel:2, beancan:6, explo:16,
-    dmg:{c4:550, rocket:247, satchel:100, beancan:200/6, explo:12.5}},
-  iron_door:{name:{ru:'Железная дверь', en:'Sheet metal door'}, hp:250, c4:1, rocket:2, satchel:4, beancan:18, explo:63,
+  hwood_fence:{ru:'Высокий деревянный забор', en:'High external wooden fence', hp:500, c4:2, rocket:3, satchel:6, beancan:26, explo:96,
+    molotov:8, f1:118, furret:392,
+    dmg:{c4:275, rocket:166.7, satchel:83.3, beancan:500/26, explo:500/96, molotov:62.5, f1:500/118, furret:1.2755}},
+  hwood_gate:{ru:'Высокая деревянная калитка', en:'High external wooden gate', hp:500, c4:2, rocket:3, satchel:6, beancan:26, explo:96,
+    molotov:8, f1:118, furret:392,
+    dmg:{c4:275, rocket:166.7, satchel:83.3, beancan:500/26, explo:500/96, molotov:62.5, f1:500/118, furret:1.2755}},
+  hstone_fence:{ru:'Высокий каменный забор', en:'High external stone fence', hp:500, c4:2, rocket:4, satchel:10, beancan:46, explo:185,
+    molotov:null, f1:182, furret:null,
+    dmg:{c4:275, rocket:137.7, satchel:51.5, beancan:500/46, explo:500/185, f1:500/182, molotov:null, furret:null}},
+  hstone_gate:{ru:'Высокая каменная калитка', en:'High external stone gate', hp:500, c4:2, rocket:4, satchel:10, beancan:46, explo:185,
+    molotov:null, f1:182, furret:null,
+    dmg:{c4:275, rocket:137.7, satchel:51.5, beancan:500/46, explo:500/185, f1:500/182, molotov:null, furret:null}},
+  wood_door:{ru:'Деревянная дверь', en:'Wooden door', hp:200, c4:1, rocket:1, satchel:2, beancan:6, explo:16, molotov:4, f1:48, furret:157,
+    dmg:{c4:550, rocket:247, satchel:100, beancan:200/6, explo:12.5, molotov:62.5, f1:200/48, furret:1.2755}},
+  iron_door:{ru:'Железная дверь', en:'Sheet metal door', hp:250, c4:1, rocket:2, satchel:4, beancan:18, explo:63,
     dmg:{c4:440, rocket:220, satchel:70, beancan:250/18, explo:250/63}},
-  armored_door:{name:{ru:'МВК дверь', en:'Armored door'}, hp:1000, c4:3, rocket:5, satchel:15, beancan:69, explo:250,
+  armored_door:{ru:'МВК дверь', en:'Armored door', hp:1000, c4:3, rocket:5, satchel:15, beancan:69, explo:250,
     dmg:{c4:440, rocket:220, satchel:1000/15, beancan:1000/69, explo:4}},
-  garage:{name:{ru:'Гаражная дверь', en:'Garage door'}, hp:600, c4:2, rocket:3, satchel:9, beancan:42, explo:150,
+  garage:{ru:'Гаражная дверь', en:'Garage door', hp:600, c4:2, rocket:3, satchel:9, beancan:42, explo:150,
     dmg:{c4:440, rocket:220, satchel:600/9, beancan:600/42, explo:4}},
-  tc:{name:{ru:'Шкаф (TC)', en:'Tool cupboard (TC)'}, hp:250, c4:1, rocket:1, satchel:1, beancan:null, explo:9,
+  tc:{ru:'Шкаф (TC)', en:'Tool cupboard (TC)', hp:250, c4:1, rocket:1, satchel:1, beancan:null, explo:9,
     dmg:{c4:250, rocket:250, satchel:250, beancan:null, explo:250/9}},
-  turret:{name:{ru:'Автотурель', en:'Auto turret'}, hp:null, c4:null, rocket:4, satchel:3, beancan:3, explo:null,
+  turret:{ru:'Автотурель', en:'Auto turret', hp:null, c4:null, rocket:4, satchel:3, beancan:3, explo:null,
     dmg:{c4:null, rocket:null, satchel:null, beancan:null, explo:null}}
 };
-const WEAPONS = [
-  ['AK-47 (Assault Rifle)',50,450,'WB3'],
-  ['LR-300',40,500,'loot'],
-  ['M249',65,500,'loot'],
-  ['HMLMG',57.5,480,'WB3'],
-  ['Bolt Action Rifle',80,35,'WB3'],
-  ['L96',80,23,'loot'],
-  ['M39',50,343,'loot'],
-  ['M16A2 (3-round burst)',35,600,'loot'],
-  ['SKS',42.5,400,'WB3'],
-  ['SAR (Semi-Auto Rifle)',40,343,'WB2'],
-  ['MP5A4',35,600,'WB3'],
-  ['Thompson',37,462,'WB2'],
-  ['Custom SMG',26,500,'WB2'],
-  ['Uzi 9mm',32.5,750,'loot'],
-  ['Prototype 17 pistol',40,400,'WB2'],
-  ['M92',40,450,'WB2'],
-  ['Python',40,300,'WB2'],
-  ['Revolver',30,300,'WB1']
+// демонтаж: [id] -> {мягкая: [удары, время_сек, износ], жёсткая: [...]}
+const DEMO_TOOLS = [
+  {id:'chainsaw', ru:'Бензопила', en:'Chainsaw', short:'chainsaw', fuel:true},
+  {id:'jackhammer', ru:'Отбойник (бур)', en:'Jackhammer', short:'jackhammer', fuel:true},
+  {id:'salvaged_sword', ru:'Спасательный меч', en:'Salvaged sword', short:'salvaged_sword'},
+  {id:'combat_knife', ru:'Боевой нож', en:'Combat knife', short:'knife.combat'},
+  {id:'salvaged_axe', ru:'Спасательный топор', en:'Salvaged axe', short:'salvaged_axe'},
+  {id:'salvaged_icepick', ru:'Спасательный ледоруб', en:'Salvaged icepick', short:'icepick.salvaged'},
+  {id:'hatchet', ru:'Топор', en:'Hatchet', short:'hatchet'},
+  {id:'stone_hatchet', ru:'Каменный топор', en:'Stone hatchet', short:'stonehatchet'},
+  {id:'salvaged_hammer', ru:'Спасательный молоток', en:'Salvaged hammer', short:'hammer.salvaged'},
+  {id:'pickaxe', ru:'Кирка', en:'Pickaxe', short:'pickaxe'},
+  {id:'stone_pickaxe', ru:'Каменная кирка', en:'Stone pickaxe', short:'stonepickaxe'},
+  {id:'handmade_shell', ru:'Самодельный патрон', en:'Handmade shell', short:'ammo.handmade.shell', ammo:true},
+  {id:'buckshot', ru:'Картечь (12к)', en:'Buckshot (12g)', short:'ammo.shotgun.buckshot', ammo:true}
 ];
+const DEMO = {
+  wood_wall:{
+    chainsaw:{s:[105,21,36], h:[1042,208,355]},
+    jackhammer:{s:[167,25,3], h:[1667,250,22]},
+    salvaged_sword:{s:[25,31,1], h:[250,312,8]},
+    combat_knife:{s:[48,34,4], h:[477,334,37]},
+    salvaged_axe:{s:[34,34,1], h:[334,418,6]},
+    salvaged_icepick:{s:[42,43,1], h:[417,521,8]},
+    hatchet:{s:[79,71,2], h:[782,704,12]},
+    stone_hatchet:{s:[120,108,5], h:[1191,1072,46]},
+    salvaged_hammer:{s:[313,313,6], h:[3125,3125,56]},
+    stone_pickaxe:{s:[220,198,10], h:[2193,1974,96]},
+    handmade_shell:{s:[47,0,null], h:[93,0,null], sulf:[235,465]},
+    buckshot:{s:[40,0,null], h:[80,0,null], sulf:[400,800]}
+  },
+  stone_wall:{
+    chainsaw:{s:[2084,417,70], h:[20834,4167,695]},
+    jackhammer:{s:[667,100,9], h:[6667,1000,88]},
+    combat_knife:{s:[409,286,32], h:[4082,2837,314]},
+    salvaged_icepick:{s:[358,448,7], h:[3572,4465,64]},
+    pickaxe:{s:[417,626,7], h:[4167,6250,72]},
+    salvaged_hammer:{s:[625,625,11], h:[6250,6250,112]},
+    salvaged_axe:{s:[527,659,10], h:[5264,6580,94]},
+    stone_pickaxe:{s:[782,704,33], h:[7813,7032,340]},
+    hatchet:{s:[1000,915,15], h:[10000,9150,150]},
+    stone_hatchet:{s:[1667,1500,65], h:[16667,15006,642]},
+    handmade_shell:{s:[278,0,null], h:[556,0,null], sulf:[1390,2780]},
+    buckshot:{s:[239,0,null], h:[477,0,null], sulf:[2390,4770]}
+  }
+};
+const WEAPONS = [
+  {ru:'AK-47 (Assault Rifle)', en:'AK-47 (Assault Rifle)', dmg:50, rpm:450, src:'wb3', short:'rifle.ak'},
+  {ru:'LR-300', en:'LR-300', dmg:40, rpm:500, src:'loot', short:'rifle.lr300'},
+  {ru:'M249', en:'M249', dmg:65, rpm:500, src:'loot', short:'lmg.m249'},
+  {ru:'HMLMG', en:'HMLMG', dmg:57.5, rpm:480, src:'wb3', short:'hmlmg'},
+  {ru:'Bolt Action Rifle', en:'Bolt Action Rifle', dmg:80, rpm:35, src:'wb3', short:'rifle.bolt'},
+  {ru:'L96', en:'L96', dmg:80, rpm:23, src:'loot', short:'rifle.l96'},
+  {ru:'M39', en:'M39', dmg:50, rpm:343, src:'loot', short:'rifle.m39'},
+  {ru:'M16A2 (очередь по 3)', en:'M16A2 (3-round burst)', dmg:35, rpm:600, src:'loot', short:'rifle.m16a2'},
+  {ru:'SKS', en:'SKS', dmg:42.5, rpm:400, src:'wb3', short:'rifle.sks'},
+  {ru:'SAR (Semi-Auto Rifle)', en:'SAR (Semi-Auto Rifle)', dmg:40, rpm:343, src:'wb2', short:'rifle.semiauto'},
+  {ru:'MP5A4', en:'MP5A4', dmg:35, rpm:600, src:'wb2', short:'smg.mp5'},
+  {ru:'Thompson', en:'Thompson', dmg:37, rpm:462, src:'wb2', short:'smg.thompson'},
+  {ru:'Custom SMG', en:'Custom SMG', dmg:26, rpm:500, src:'wb2', short:'smg.2'},
+  {ru:'Uzi 9mm', en:'Uzi 9mm', dmg:32.5, rpm:750, src:'loot', short:'smg.uzi'},
+  {ru:'Пистолет П2 (Prototype 17)', en:'Prototype 17 pistol', dmg:40, rpm:400, src:'wb2', short:'pistol.prototype17'},
+  {ru:'M92', en:'M92', dmg:40, rpm:450, src:'wb2', short:'pistol.m92'},
+  {ru:'Python', en:'Python', dmg:40, rpm:300, src:'wb2', short:'pistol.python'},
+  {ru:'Revolver', en:'Revolver', dmg:30, rpm:300, src:'wb1', short:'pistol.revolver'}
+];
+const SRC_TAG = {wb1:{ru:'WB1', en:'WB1'}, wb2:{ru:'WB2', en:'WB2'}, wb3:{ru:'WB3', en:'WB3'}, loot:{ru:'лут', en:'loot'}};
 const HEADGEAR = [
-  ['Нет','None',0],['Бандана, бейсболка, бини','Bandana, cap, beanie',10],['Панама','Bucket hat',15],['Деревянный шлем','Wooden helmet',15],
-  ['Костяной шлем','Bone helmet',25],['Шлем-ведро / ОМОН','Bucket helmet / Riot helmet',25],['Кофейная банка','Coffee can helmet',35],
-  ['Металлическая маска','Metal facemask',50],['Баллистический шлем (лут)','Ballistic helmet (loot)',60],['Тяжёлый латный шлем','Heavy plate helmet',90]
+  {ru:'Нет', en:'None', v:0, short:null},
+  {ru:'Бандана, бейсболка, бини', en:'Bandana, cap, beanie', v:10, short:null},
+  {ru:'Панама', en:'Bucket hat', v:15, short:'hat.boonie'},
+  {ru:'Деревянный шлем', en:'Wooden helmet', v:15, short:'attire.helmet.wood'},
+  {ru:'Костяной шлем', en:'Bone helmet', v:25, short:'hat.bone'},
+  {ru:'Шлем-ведро / ОМОН', en:'Bucket helmet / Riot', v:25, short:'bucket.helmet'},
+  {ru:'Кофейная банка', en:'Coffee can helmet', v:35, short:'coffeecanhelmet'},
+  {ru:'Металлическая маска', en:'Metal facemask', v:50, short:'metal.facemask'},
+  {ru:'Баллистический шлем (лут)', en:'Ballistic helmet (loot)', v:60, short:'hat.ballistic'},
+  {ru:'Тяжёлый латный шлем', en:'Heavy plate helmet', v:90, short:'heavy.plate.helmet'}
 ];
 const CHEST1 = [
-  ['Ничего','Nothing',0],['Футболка, майка, мешковина','T-shirt, tank top, burlap shirt',5],['Рубашка, лонгслив','Shirt, longsleeve',10],
-  ['Зимняя куртка','Snow jacket',10],['Куртка, жилет, пончо','Jacket, vest, poncho',15],['Худи','Hoodie',20],['BDU-рубашка (лут)','BDU shirt (loot)',25]
+  {ru:'Ничего', en:'None', v:0, short:null},
+  {ru:'Футболка, майка, мешковина', en:'T-shirt, tank, burlap', v:5, short:null},
+  {ru:'Рубашка, лонгслив', en:'Shirt, longsleeve', v:10, short:null},
+  {ru:'Зимняя куртка', en:'Snow jacket', v:10, short:null},
+  {ru:'Куртка, жилет, пончо', en:'Hoodie, vest, poncho', v:15, short:null},
+  {ru:'Худи', en:'Hoodie', v:20, short:'attire.hoodie'},
+  {ru:'BDU-рубашка (лут)', en:'BDU shirt (loot)', v:25, short:null}
 ];
 const CHEST2 = [
-  ['Ничего','Nothing',0],['Деревянный нагрудник','Wood chest plate',10],['Дорожная куртка','Road sign jacket',20],
-  ['Костяная броня','Bone armour',25],['Металлический нагрудник','Metal chest plate',25],
-  ['Баллистический жилет (лут)','Ballistic vest (loot)',35],['Тяжёлый латный нагрудник','Heavy plate jacket',75]
+  {ru:'Ничего', en:'None', v:0, short:null},
+  {ru:'Деревянный нагрудник', en:'Wood chestplate', v:10, short:null},
+  {ru:'Дорожная куртка', en:'Roadsign jacket', v:20, short:'roadsign.jacket'},
+  {ru:'Костяная броня', en:'Bone armour', v:25, short:null},
+  {ru:'Металлический нагрудник', en:'Metal chestplate', v:25, short:'metal.plate.torso'},
+  {ru:'Баллистический жилет (лут)', en:'Ballistic vest (loot)', v:35, short:null},
+  {ru:'Тяжёлый латный нагрудник', en:'Heavy plate jacket', v:75, short:'heavy.plate.jacket'}
 ];
 const LEGS1 = [
-  ['Ничего','Nothing',0],['Мешковинные штаны, шорты','Burlap trousers, shorts',5],['Штаны, кожаные штаны','Trousers, leather trousers',15],
-  ['BDU-штаны (лут)','BDU trousers (loot)',20]
+  {ru:'Ничего', en:'None', v:0, short:null},
+  {ru:'Мешковинные штаны, шорты', en:'Burlap trousers, shorts', v:5, short:null},
+  {ru:'Штаны, кожаные штаны', en:'Trousers, leather pants', v:15, short:null},
+  {ru:'BDU-штаны (лут)', en:'BDU pants (loot)', v:20, short:null}
 ];
 const LEGS2 = [
-  ['Ничего','Nothing',0],['Деревянная защита ног','Wood leg protection',10],['Килт из дорожных знаков','Road sign kilt',20],
-  ['Баллистическая защита ног (лут)','Ballistic leg protection (loot)',30],['Тяжёлые латные штаны','Heavy plate pants',75]
+  {ru:'Ничего', en:'None', v:0, short:null},
+  {ru:'Деревянная защита ног', en:'Wood leg guards', v:10, short:null},
+  {ru:'Килт из дорожных знаков', en:'Roadsign kilt', v:20, short:'roadsign.kilt'},
+  {ru:'Баллистическая защита ног (лут)', en:'Ballistic leg guards (loot)', v:30, short:null},
+  {ru:'Тяжёлые латные штаны', en:'Heavy plate pants', v:75, short:'heavy.plate.pants'}
 ];
 const PRESETS = {
   naked:{headgear:0,chest1:0,chest2:0,legs1:0,legs2:0},
@@ -424,80 +474,153 @@ const PRESETS = {
   hazmat:{hazmat:true}
 };
 const ZONES = {
-  head:{ru:'голова', en:'head', label:{ru:'Голова (×2,0)', en:'Head (×2.0)'}, mult:2},
-  chest:{ru:'корпус', en:'body', label:{ru:'Корпус (×1,0)', en:'Body (×1.0)'}, mult:1},
-  legs:{ru:'ноги', en:'legs', label:{ru:'Ноги (×0,75)', en:'Legs (×0.75)'}, mult:0.75}
+  head:{ru:'голова', en:'head', mult:2},
+  chest:{ru:'корпус', en:'chest', mult:1},
+  legs:{ru:'ноги', en:'legs', mult:0.75}
 };
-const ZONE_KEYS = ['head','chest','legs'];
 
-const fmt = n => n.toLocaleString(L === 'ru' ? 'ru-RU' : 'en-US');
-const trName = o => o.name[L];
+const I18N = {
+  ru:{
+    nav_raid:'Калькулятор рейда', nav_pvp:'Оружие против брони', nav_demo:'Демонтаж инструментами',
+    nav_tables:'Справочные таблицы',
+    sub:'Калькулятор урона по броне и расхода взрывчатки на рейд в Rust. Считаем серу, C4, ракеты, сачели, выстрелы до смерти и демонтаж инструментами — по цифрам свежих патчей.',
+    h_raid:'Калькулятор рейда',
+    lead_raid:'Выбери преграду и взрывчатку — получишь количество, расход серы и самую дешёвую комбинацию. Пули стены почти не ломают: рейд считается только по взрывчатке.',
+    l_target:'Преграда', l_tool:'Взрывчатка', l_count:'Количество преград', l_duds:'учитывать осечки',
+    sulfur:'Сера', with_duds:'С учётом осечек',
+    h_ways:'Все способы по выбранной преграде', h_mix:'Самая дешёвая смесь',
+    mix_note:'Комбинация разных взрывчаток, которой хватает на преграду по минимуму серы. Смешивать обычно выгодно: последний заряд почти всегда уходит впустую, а разрывные патроны добивают остаток за копейки.',
+    side_note:'Урон разрывных патронов указан с сильной стороны стены. С слабой (внутренней, с рамой) их нужно меньше: на каменную стену 167 вместо 185. C4, ракетам и сачелям сторона не важна. Сачели дают осечку в ~20% случаев, бобовки — в ~15%.',
+    h_pvp:'Оружие против брони',
+    lead_pvp:'Урон считается так: база оружия × множитель зоны × (1 − защита зоны). Защита слоёв складывается: нагрудник 25% + худи 20% = 45% корпуса. Голова у пулевого оружия принимает ×2.',
+    p_naked:'Голый', p_bone:'Костяной сет', p_roadsign:'Банка + знаки', p_metal:'Металл-кит',
+    p_ballistic:'Баллистика (лут)', p_heavy:'Тяжёлая броня', p_hazmat:'Хазмат',
+    l_weapon:'Оружие', l_zone:'Зона попадания', z_head:'Голова (×2,0)', z_chest:'Корпус (×1,0)', z_legs:'Ноги (×0,75)',
+    l_head:'Голова', l_chest1:'Корпус — нижний слой (одежда)', l_chest2:'Корпус — верхний слой (броня)',
+    l_legs1:'Ноги — нижний слой', l_legs2:'Ноги — верхний слой (броня)',
+    shots:'Выстрелов до смерти', naked_shots:'Так же по голому телу',
+    h_demo:'Демонтаж инструментами',
+    lead_demo:'Сколько ударов, минут и инструментов уйдёт на стену с мягкой и жёсткой стороны — без серы. Мягкая сторона — внутренняя (с ровной рамой). Цифры по файлам сборки 26921919.',
+    l_demo_target:'Преграда', l_side:'Сторона', b_soft:'Мягкая', b_hard:'Жёсткая',
+    d_hits:'Ударов', d_time:'Время', d_worn:'Износится',
+    demo_note1:'Колонка «Износится» — сколько инструментов сломается. Отбойник и бензопила тратят топливо, отбойнику нужен верстак.',
+    demo_note2:'Отбойник и бензопила расходуют низкосортное топливо; у отбойника время удара мало, но износ высокий. Самодельные патроны и картечь считаются выстрелами: с мягкой стороны камень принимает 1% урона пулей, с жёсткой 0,5%.',
+    th_tool:'Инструмент', th_hits:'Ударов', th_time:'Время', th_worn:'Износится', th_spend:'Расход',
+    h_tables:'Справочные таблицы', h_fullraid:'Расход взрывчатки (сильная сторона, вплотную)',
+    fullraid_note:'Сера: C4 — 2 200, ракета — 1 400, сачель — 480, бобовка — 120, разрывной патрон — 25. Двойные двери, треугольные люки и решётки пола ломаются как одинарные двери и люки того же материала, ступени и лестницы — как стены. Осечки сачелей и бобовок не учтены.',
+    h_fullweapons:'Урон оружия (в корпус без брони)',
+    fullweapons_note:'У дробовиков, луков и гвоздемёта свои множители головы — в калькулятор они не включены. Цифры ванильные; на серверах с изменённым уроном всё будет отличаться.',
+    th_target:'Цель', th_count:'Количество', th_weapon:'Оружие', th_dmg:'Урон', th_rpm:'Выстрелов/мин',
+    th_src:'Где взять', th_zone:'Зона', th_prot:'Защита', th_shots:'Выстрелов',
+    footer:'Данные: таблица рейда Magic Rust (сборка 25824448), rust.wiki по демонтажу (сборка 26921919, декабрь 2026), гайды Rustolom, RustFind и Timesaver. Иконки предметов — RustLabs (rustlabs.com). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены.',
+    no_dmg:'нет данных', best_tool:'Самый быстрый способ',
+    for_n:'для N шт.', miss_note:'Осечки: сачели ~20%, бобовки ~15%. Закладывай запас.',
+    none_note:'Эту преграду этой взрывчаткой лучше не брать — см. таблицу способов ниже.',
+    nt:'НТ',
+    fire_stone:'Огонь не берёт камень, металл и МВК — см. таблицу способов ниже.',
+    fire_wood_only:'Огонь работает только по дереву.',
+    combo_calc:'Оценка: количества подобраны под HP преграды, сера посчитана по базовым рецептам. Осечки не учтены.',
+    combo_none:'Достоверных цифр по всем видам урона для этой преграды мало, смесь не считаем. Бери самый дешёвый вариант из таблицы способов выше.',
+    dmg_shot:'урона за выстрел', shots_word:'выстр.', hazmat_note:'Костюм химзащиты занимает все слоты сразу: 30% на всё тело, комбинации с бронёй не работают.',
+    low_grade:'низкосортное топливо', fuel_note:'нужна заправка низкосортным топливом, отбойнику — верстак 2 ур.',
+    u_per_hit:'урона за удар', units:'шт.'
+  },
+  en:{
+    nav_raid:'Raid calculator', nav_pvp:'Weapons vs armor', nav_demo:'Tool demolition',
+    nav_tables:'Reference tables',
+    sub:'Damage-vs-armor and raid explosive calculator for Rust. Sulfur, C4, rockets, satchels, shots to kill and tool demolition — based on recent patch numbers.',
+    h_raid:'Raid calculator',
+    lead_raid:'Pick a target and an explosive — get the count, sulfur cost and the cheapest combo. Bullets barely scratch walls: raiding is all about explosives.',
+    l_target:'Target', l_tool:'Explosive', l_count:'Number of targets', l_duds:'account for misfires',
+    sulfur:'Sulfur', with_duds:'With misfires',
+    h_ways:'All methods for the selected target', h_mix:'Cheapest mix',
+    mix_note:'A mix of explosives that clears the target for minimum sulfur. Mixing usually pays off: the last charge is mostly wasted, while explosive rounds finish the remainder for pennies.',
+    side_note:'Explosive ammo damage is listed for the strong side of the wall. On the weak (inner, framed) side you need fewer: 167 instead of 185 on a stone wall. C4, rockets and satchels do not care about the side. Satchels misfire ~20% of the time, beancans ~15%.',
+    h_pvp:'Weapons vs armor',
+    lead_pvp:'Damage formula: weapon base × zone multiplier × (1 − zone protection). Layer protection stacks: chestplate 25% + hoodie 20% = 45% body. Head takes ×2 from bullets.',
+    p_naked:'Naked', p_bone:'Bone set', p_roadsign:'Coffeecan + roadsign', p_metal:'Metal set',
+    p_ballistic:'Ballistic (loot)', p_heavy:'Heavy plate', p_hazmat:'Hazmat',
+    l_weapon:'Weapon', l_zone:'Hit zone', z_head:'Head (×2.0)', z_chest:'Chest (×1.0)', z_legs:'Legs (×0.75)',
+    l_head:'Head', l_chest1:'Chest — lower layer (clothes)', l_chest2:'Chest — upper layer (armor)',
+    l_legs1:'Legs — lower layer', l_legs2:'Legs — upper layer (armor)',
+    shots:'Shots to kill', naked_shots:'Same on naked body',
+    h_demo:'Tool demolition',
+    lead_demo:'How many hits, minutes and tools it takes to break a wall from the soft or hard side — zero sulfur. The soft side is the inner face (with the flat frame). Numbers read from game build 26921919.',
+    l_demo_target:'Target', l_side:'Side', b_soft:'Soft', b_hard:'Hard',
+    d_hits:'Hits', d_time:'Time', d_worn:'Worn out',
+    demo_note1:'The “Worn out” column shows how many tools break. The jackhammer and chainsaw burn fuel; the jackhammer needs a workbench.',
+    demo_note2:'The jackhammer and chainsaw consume low grade fuel; the jackhammer swings fast but wears fast too. Handmade shells and buckshot are counted in shots: stone takes 1% bullet damage from the soft side, 0.5% from the hard side.',
+    th_tool:'Tool', th_hits:'Hits', th_time:'Time', th_worn:'Worn out', th_spend:'Cost',
+    h_tables:'Reference tables', h_fullraid:'Explosive cost (strong side, point-blank)',
+    fullraid_note:'Sulfur: C4 — 2,200, rocket — 1,400, satchel — 480, beancan — 120, explosive ammo — 25. Molotov: 50 low grade fuel each; the flame turret burns about 10 fuel per minute — fire works on wood only. Double doors, triangular hatches and floor grills break like single doors and hatches of the same material, stairs and ramps — like walls. High external fences have no soft side. Satchel and beancan misfires are not included.',
+    h_fullweapons:'Weapon damage (chest, no armor)',
+    fullweapons_note:'Shotguns, bows and the nailgun have their own headshot multipliers — they are not in the calculator. Numbers are vanilla; on servers with modified damage everything will differ.',
+    th_target:'Target', th_count:'Count', th_weapon:'Weapon', th_dmg:'Damage', th_rpm:'RPM',
+    th_src:'Source', th_zone:'Zone', th_prot:'Protection', th_shots:'Shots',
+    footer:'Data: Magic Rust raid table (build 25824448), rust.wiki demolition numbers (build 26921919, Dec 2026), Rustolom, RustFind and Timesaver guides. Item icons — RustLabs (rustlabs.com). Facepunch patches values regularly — verify in game before a big raid. The 40-mm rocket, MLRS and other rare tools are not included.',
+    no_dmg:'no data', best_tool:'Fastest method',
+    for_n:'for N pcs.', miss_note:'Misfires: satchels ~20%, beancans ~15%. Keep spares.',
+    none_note:'Do not use this explosive on this target — see the methods table below.',
+    nt:'LP',
+    fire_stone:'Fire does not affect stone, metal or HQM — see the methods table below.',
+    fire_wood_only:'Fire works on wood only.',
+    combo_calc:'Estimate: quantities are matched to the target HP, sulfur is counted by base recipes. Misfires not included.',
+    combo_none:'Not enough reliable damage numbers for this target, so no mix. Take the cheapest option from the methods table above.',
+    dmg_shot:'damage per shot', shots_word:'shots', hazmat_note:'The hazmat suit occupies all slots at once: 30% over the whole body, combinations with armor do not work.',
+    low_grade:'low grade fuel', fuel_note:'needs low grade fuel refills; the jackhammer needs a tier-2 workbench.',
+    u_per_hit:'damage per hit', units:'pcs.'
+  }
+};
+let lang = (navigator.language||'ru').slice(0,2) === 'ru' ? 'ru' : 'en';
+try{ const saved = localStorage.getItem('raidcalc-lang'); if(saved==='ru'||saved==='en') lang = saved; }catch(e){}
 
-function applyLang(){
-  document.documentElement.lang = L;
-  document.title = TXT[L].docTitle;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{
-    el.textContent = TXT[L][el.dataset.i18n];
-  });
-  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
-    el.innerHTML = TXT[L][el.dataset.i18nHtml];
-  });
-  document.getElementById('langBtn').textContent = L === 'ru' ? 'EN' : 'RU';
-  const keep = ['target','tool','weapon','zone','headgear','chest1','chest2','legs1','legs2']
-    .map(id => [id, document.getElementById(id) ? document.getElementById(id).value : null]);
-  fillTool();
-  fillTargets();
-  const zel = document.getElementById('zone');
-  const prevZone = zel.value || 'chest';
-  zel.innerHTML = '';
-  ZONE_KEYS.forEach(k => zel.appendChild(new Option(ZONES[k].label[L], k)));
-  zel.value = prevZone;
-  fillSelect('weapon', WEAPONS.map(w=>[w[0]+' — '+w[1]+' '+TXT[L].dmgShort]));
-  const pick = arr => arr.map(x => [L === 'ru' ? x[0] : x[1]]);
-  fillSelect('headgear', pick(HEADGEAR));
-  fillSelect('chest1', pick(CHEST1));
-  fillSelect('chest2', pick(CHEST2));
-  fillSelect('legs1', pick(LEGS1));
-  fillSelect('legs2', pick(LEGS2));
-  keep.forEach(kv => {
-    const el = document.getElementById(kv[0]);
-    if(el && kv[1] !== null && Array.from(el.options).some(o=>o.value===kv[1])) el.value = kv[1];
-  });
-  initTables();
-  updateRaid();
-  updatePvp();
+function t(key){ return I18N[lang][key] || I18N.ru[key] || key; }
+const fmt = n => n.toLocaleString(lang==='ru'?'ru-RU':'en-US');
+
+function fmtTime(sec){
+  sec = Math.round(sec);
+  if(sec < 60) return sec + ' с';
+  const m = Math.floor(sec/60), s = sec%60;
+  return m + ':' + (s<10?'0':'') + s;
 }
 
-function fillTool(){
-  const el = document.getElementById('tool');
-  el.innerHTML = '';
-  Object.keys(TOOLS).forEach(k=>{
-    el.appendChild(new Option(TOOLS[k].label[L], k));
-  });
-}
 function fillSelect(sel, items, all){
   const el = document.getElementById(sel);
+  const cur = el.value;
   el.innerHTML = '';
   if(all) el.appendChild(new Option(all, 'all'));
-  items.forEach((it,i)=> el.appendChild(new Option(it[0], String(i))));
+  items.forEach((it,i)=> el.appendChild(new Option(it, String(i))));
+  if(cur) el.value = cur;
+  if(!el.value) el.selectedIndex = 0;
 }
 function fillTargets(){
   const el = document.getElementById('target');
+  const cur = el.value || 'stone_wall';
   el.innerHTML = '';
   Object.keys(RAID).forEach(k=>{
     const t = RAID[k];
-    el.appendChild(new Option(trName(t) + (t.hp ? ' — ' + fmt(t.hp) + ' HP' : ''), k));
+    el.appendChild(new Option(t[lang] + (t.hp ? ' — ' + fmt(t.hp) + ' HP' : ''), k));
   });
+  el.value = cur;
+}
+function fillDemoTargets(){
+  const el = document.getElementById('demoTarget');
+  const cur = el.value || 'stone_wall';
+  el.innerHTML = '';
+  Object.keys(DEMO).forEach(k=>{
+    const r = RAID[k];
+    el.appendChild(new Option(r[lang] + ' — ' + fmt(r.hp) + ' HP', k));
+  });
+  el.value = cur;
 }
 
-function cheapest(hp, dmg, qty){
-  qty = qty || 1;
+function cheapest(hp, dmg){
   let best = Infinity, bestCombo = null;
   if(dmg.satchel==null || dmg.explo==null) return null;
-  const c4max = dmg.c4==null ? 0 : Math.min(10, Math.ceil(hp/dmg.c4)+1);
-  const rmax = dmg.rocket==null ? 0 : Math.min(20, Math.ceil(hp/dmg.rocket)+1);
+  const c4max = dmg.c4==null ? -1 : Math.min(10, Math.ceil(hp/dmg.c4)+1);
+  const rmax = dmg.rocket==null ? -1 : Math.min(20, Math.ceil(hp/dmg.rocket)+1);
   const smax = Math.min(80, Math.ceil(hp/dmg.satchel)+1);
-  const bmax = dmg.beancan==null ? 0 : Math.min(400, Math.ceil(hp/dmg.beancan)+1);
+  const bmax = dmg.beancan==null ? -1 : Math.min(400, Math.ceil(hp/dmg.beancan)+1);
   for(let c=0;c<=c4max;c++){
     const r1 = hp - dmg.c4*c;
     if(r1 < -0.001){ break; }
@@ -522,88 +645,84 @@ function cheapest(hp, dmg, qty){
   }
   if(!bestCombo) return null;
   const bc = bestCombo, parts = [];
-  const nC = bc.c*qty, nR = bc.r*qty, nS = bc.s*qty, nB = bc.b*qty, nE = bc.e*qty;
-  const ruPl = (n, one, few, many)=>{
-    const m10 = n % 10, m100 = n % 100;
-    if(m10===1 && m100!==11) return one;
-    if(m10>=2 && m10<=4 && (m100<12 || m100>14)) return few;
-    return many;
-  };
-  if(nC) parts.push(fmt(nC) + ' C4');
-  if(nR) parts.push(fmt(nR) + (L==='ru' ? ' ' + ruPl(nR,'ракета','ракеты','ракет') : (nR===1?' rocket':' rockets')));
-  if(nS) parts.push(fmt(nS) + (L==='ru' ? ' ' + ruPl(nS,'сачель','сачеля','сачелей') : (nS===1?' satchel':' satchels')));
-  if(nB) parts.push(fmt(nB) + (L==='ru' ? ' ' + ruPl(nB,'бобовка','бобовки','бобовок') : (nB===1?' beancan grenade':' beancan grenades')));
-  if(nE) parts.push(fmt(nE) + (L==='ru' ? ' разрывных' : ' explo rounds'));
-  return {text: parts.join(' + '), sulfur: best*qty};
+  if(bc.c) parts.push(bc.c + ' C4');
+  if(bc.r) parts.push(bc.r + (lang==='ru' ? ' ракет' + (bc.r===1?'а':'') : bc.r===1?' rocket':' rockets'));
+  if(bc.s) parts.push(bc.s + (lang==='ru' ? ' сачел' + (bc.s===1?'ь':'ей') : bc.s===1?' satchel':' satchels'));
+  if(bc.b) parts.push(bc.b + (lang==='ru' ? ' бобовок' : ' beancans'));
+  if(bc.e) parts.push(bc.e + (lang==='ru' ? ' разрывных' : ' explosive'));
+  return {text: parts.join(' + '), sulfur: best};
 }
 
-function getQty(live){
-  const el = document.getElementById('targetCount');
-  let q = parseInt(el && el.value, 10);
-  if(isNaN(q)) q = 1;
-  q = Math.min(50, Math.max(1, q));
-  if(!live && el) el.value = q;
-  return q;
-}
-
-function updateRaid(live){
-  const t = RAID[document.getElementById('target').value];
-  const tool = document.getElementById('tool').value;
+function updateRaid(){
+  const tg = RAID[document.getElementById('target').value];
+  const toolKey = Object.keys(TOOLS)[document.getElementById('tool').selectedIndex];
+  const tool = TOOLS[toolKey];
   const useDuds = document.getElementById('duds').checked;
-  const qty = getQty(live);
-  const n = t[tool];
+  const countEl = document.getElementById('targetCount');
+  let n = Math.floor(+countEl.value);
+  if(!isFinite(n) || n < 1) n = 1;
+  if(n > 50) n = 50;
+  countEl.value = n;
   const out = document.getElementById('raid-count');
   const targ = document.getElementById('raid-target');
-  if(n === null || n === undefined){
-    out.textContent = TXT[L].resUndef;
-    targ.textContent = trName(t);
+  if(tg[toolKey] === null || tg[toolKey] === undefined){
+    out.textContent = t('no_dmg');
+    targ.textContent = tg[lang];
     document.getElementById('raid-sulfur').textContent = '—';
     document.getElementById('raid-duds').textContent = '—';
-    document.getElementById('raid-note').textContent = TXT[L].noteNodata;
+    document.getElementById('raid-note').textContent = tool.fireWood ? t('fire_stone') : t('none_note');
     document.getElementById('combo-out').innerHTML = '<span>—</span><b>—</b>';
     document.getElementById('combo-note').textContent = '';
   } else {
-    out.textContent = fmt(n*qty) + ' ×';
-    targ.textContent = TOOLS[tool][L].toLowerCase() + ' — ' + trName(t).toLowerCase() + (qty > 1 ? ' × ' + qty : '');
-    document.getElementById('raid-sulfur').textContent = fmt(n*qty*TOOLS[tool].sulfur) + TXT[L].sulfurSuffix;
+    const per = tg[toolKey];
+    const total = per * n;
+    out.textContent = fmt(total) + ' ×';
+    targ.textContent = icImg(tool.short) + tool[lang].toLowerCase() + ' — ' + tg[lang].toLowerCase() +
+      (n>1 ? ' × ' + n : '');
+    const fuelMode = !tool.sulfur && tool.fuel;
+    document.getElementById('raid-sulfur').textContent = fmt(total*(fuelMode?tool.fuel:tool.sulfur)) + ' ' + (fuelMode ? t('nt') : t('sulfur').toLowerCase());
     let extra = 0;
     if(useDuds){
-      if(tool==='satchel') extra = Math.ceil(n*qty/5);
-      if(tool==='beancan') extra = Math.ceil(n*qty/7);
+      if(toolKey==='satchel') extra = Math.ceil(total/5);
+      if(toolKey==='beancan') extra = Math.ceil(total/7);
     }
-    document.getElementById('raid-duds').textContent = extra ? '+' + extra + TXT[L].extraSuffix : '—';
-    let noteTxt = extra ? TXT[L].noteDuds : '';
-    if(qty > 1) noteTxt = (noteTxt ? noteTxt + ' ' : '') + TXT[L].noteTargets.replace('{n}', fmt(qty));
-    document.getElementById('raid-note').textContent = noteTxt;
-    let rows = '<tr><th>'+TXT[L].thMethod+'</th><th>'+TXT[L].thAmount+'</th><th>'+TXT[L].thSulfur+'</th></tr>';
+    document.getElementById('raid-duds').textContent = extra ? '+' + extra + ' ' + t('units') : '—';
+    document.getElementById('raid-note').textContent = extra ? t('miss_note') : '';
+    let rows = '<tr><th>' + t('th_tool') + '</th><th>' + t('th_count') + '</th><th>' + t('sulfur') + '</th></tr>';
     let bestSulfur = Infinity;
     Object.keys(TOOLS).forEach(k=>{
-      const c = t[k];
-      if(c===null) return;
-      bestSulfur = Math.min(bestSulfur, c*TOOLS[k].sulfur*qty);
+      const c = tg[k];
+      if(c===null || c===undefined) return;
+      const w = TOOLS[k];
+      const cost = w.sulfur>0 ? c*w.sulfur : (w.fuel ? c*w.fuel : 0);
+      if(w.sulfur>0 && cost<bestSulfur) bestSulfur = cost;
     });
     Object.keys(TOOLS).forEach(k=>{
-      const c = t[k];
-      if(c===null) return;
-      const s = c*TOOLS[k].sulfur*qty;
-      rows += '<tr'+(s===bestSulfur?' class="best"':'')+'><td>'+TOOLS[k][L]+'</td><td>'+fmt(c*qty)+' '+TXT[L].pcs+'</td><td>'+fmt(s)+'</td></tr>';
+      const c = tg[k];
+      if(c===null || c===undefined) return;
+      const w = TOOLS[k];
+      const sulfurMode = w.sulfur>0;
+      const s = c * (sulfurMode ? w.sulfur : (w.fuel || 0));
+      const best = sulfurMode && s===bestSulfur ? ' class="best"' : '';
+      const unit = sulfurMode ? '' : ' ' + t('nt');
+      rows += '<tr'+best+'><td>'+icImg(w.short)+w[lang]+'</td><td>'+
+        fmt(c*n)+' '+t('units')+'</td><td>'+fmt(s*n)+unit+'</td></tr>';
     });
     document.getElementById('raid-cmp').innerHTML = rows;
-    const combo = cheapest(t.hp, t.dmg, qty);
+    const combo = cheapest(tg.hp, tg.dmg);
     const co = document.getElementById('combo-out');
     if(combo){
-      co.innerHTML = '<span></span><b>'+fmt(combo.sulfur)+TXT[L].sulfurSuffix+'</b>';
-      co.querySelector('span').textContent = combo.text;
-      document.getElementById('combo-note').textContent = TXT[L].comboOk;
+      co.innerHTML = '<span>'+combo.text+'</span><b>'+fmt(combo.sulfur)+' '+t('sulfur').toLowerCase()+'</b>';
+      document.getElementById('combo-note').textContent = t('combo_calc');
     } else {
       co.innerHTML = '<span>—</span><b>—</b>';
-      document.getElementById('combo-note').textContent = TXT[L].comboNo;
+      document.getElementById('combo-note').textContent = t('combo_none');
     }
   }
 }
 
+let hazmatOn = false;
 function updatePvp(){
-  const t = TXT[L];
   const w = WEAPONS[+document.getElementById('weapon').value];
   const zone = document.getElementById('zone').value;
   let p;
@@ -611,53 +730,129 @@ function updatePvp(){
     p = {head:30, chest:30, legs:30};
   } else {
     p = {
-      head:HEADGEAR[+document.getElementById('headgear').value][2],
-      chest:Math.min(100, CHEST1[+document.getElementById('chest1').value][2] + CHEST2[+document.getElementById('chest2').value][2]),
-      legs:Math.min(100, LEGS1[+document.getElementById('legs1').value][2] + LEGS2[+document.getElementById('legs2').value][2])
+      head:HEADGEAR[+document.getElementById('headgear').value].v,
+      chest:Math.min(100, CHEST1[+document.getElementById('chest1').value].v + CHEST2[+document.getElementById('chest2').value].v),
+      legs:Math.min(100, LEGS1[+document.getElementById('legs1').value].v + LEGS2[+document.getElementById('legs2').value].v)
     };
   }
-  const dmg = w[1] * ZONES[zone].mult * (1 - p[zone]/100);
-  document.getElementById('pvp-dmg').textContent = (Math.round(dmg*10)/10).toLocaleString(L === 'ru' ? 'ru-RU' : 'en-US');
-  document.getElementById('pvp-zone').textContent =
-    t.dmgPerShot + ': ' + w[0] + ', ' + ZONES[zone][L];
-  document.getElementById('pvp-shots').textContent = Math.ceil(100/dmg) + t.shotsShort;
-  document.getElementById('pvp-naked').textContent = Math.ceil(100/(w[1]*ZONES[zone].mult)) + t.shotsShort;
-  let rows = '<tr><th>'+t.thZone+'</th><th>'+t.thProt+'</th><th>'+t.thDmg+'</th><th>'+t.thShots+'</th></tr>';
-  ZONE_KEYS.forEach(z=>{
-    const d = w[1]*ZONES[z].mult*(1-p[z]/100);
-    rows += '<tr><td>'+ZONES[z][L]+'</td><td>'+p[z]+'%</td><td>'+
-      (Math.round(d*10)/10).toLocaleString(L === 'ru' ? 'ru-RU' : 'en-US')+'</td><td>'+Math.ceil(100/d)+'</td></tr>';
+  const dmg = w.dmg * ZONES[zone].mult * (1 - p[zone]/100);
+  document.getElementById('pvp-dmg').textContent = (Math.round(dmg*10)/10).toLocaleString(lang==='ru'?'ru-RU':'en-US');
+  document.getElementById('pvp-zone').textContent = t('dmg_shot') + ': ' + w[lang] + ', ' + ZONES[zone][lang];
+  document.getElementById('pvp-shots').textContent = Math.ceil(100/dmg) + ' ' + t('shots_word');
+  document.getElementById('pvp-naked').textContent = Math.ceil(100/(w.dmg*ZONES[zone].mult)) + ' ' + t('shots_word');
+  let rows = '<tr><th>'+t('th_zone')+'</th><th>'+t('th_prot')+'</th><th>'+t('th_dmg')+'</th><th>'+t('th_shots')+'</th></tr>';
+  ['head','chest','legs'].forEach(z=>{
+    const d = w.dmg*ZONES[z].mult*(1-p[z]/100);
+    rows += '<tr><td>'+ZONES[z][lang]+'</td><td>'+p[z]+'%</td><td>'+
+      (Math.round(d*10)/10).toLocaleString(lang==='ru'?'ru-RU':'en-US')+'</td><td>'+Math.ceil(100/d)+'</td></tr>';
   });
   document.getElementById('pvp-zones').innerHTML = rows;
-  document.getElementById('pvp-warn').textContent = hazmatOn ? t.hazmatWarn : '';
+  document.getElementById('pvp-warn').textContent = hazmatOn ? t('hazmat_note') : '';
+}
+
+let demoSide = 's';
+function updateDemo(){
+  const key = document.getElementById('demoTarget').value;
+  const data = DEMO[key];
+  const n = Math.max(1, Math.min(50, Math.floor(+document.getElementById('targetCount').value) || 1));
+  const rows = [];
+  DEMO_TOOLS.forEach(d=>{
+    const row = data[d.id];
+    if(!row) return;
+    const v = row[demoSide];
+    rows.push({tool:d, hits:v[0], time:v[1], worn:v[2], sulf:row.sulf ? row.sulf[demoSide==='s'?0:1] : null});
+  });
+  rows.sort((a,b)=> (a.time || 9e9) - (b.time || 9e9));
+  const fastest = rows[0];
+  const fd = document.getElementById('demo-fast');
+  fd.innerHTML = icImg(fastest.tool.short, 'ic-big') + fmt(fastest.hits*n) + ' ×';
+  document.getElementById('demo-fast-name').textContent = fastest.tool[lang] + ' — ' + RAID[key][lang].toLowerCase() +
+    (n>1 ? ' × ' + n : '') + ', ' + (demoSide==='s' ? t('b_soft').toLowerCase() : t('b_hard').toLowerCase());
+  document.getElementById('demo-fast-hits').textContent = fmt(fastest.hits*n);
+  document.getElementById('demo-fast-time').textContent = fmtTime(fastest.time*n);
+  document.getElementById('demo-fast-worn').textContent =
+    fastest.worn!=null ? fmt(Math.ceil(fastest.worn*n)) + ' ' + t('units') : '—';
+  document.getElementById('demo-fast-note').textContent =
+    fastest.tool.fuel ? (fastest.tool.id==='chainsaw' ?
+      t('low_grade') + ': ' + (demoSide==='s' ? fmt(fastest.hits*n/ (RAID[key].hp===250 ? 105/36 : 2084/105)) : fmt(fastest.hits*n / (RAID[key].hp===250 ? 1042/355 : 20834/1042)))
+      : t('fuel_note')) : '';
+  let html = '<tr><th>'+t('th_tool')+'</th><th>'+t('th_hits')+'</th><th>'+t('th_time')+'</th><th>'+t('th_worn')+'</th><th>'+t('th_spend')+'</th></tr>';
+  rows.forEach((r,i)=>{
+    const spent = r.sulf!=null ? fmt(r.sulf*n) + ' ' + t('sulfur').toLowerCase() :
+      (r.tool.fuel && r.tool.id==='chainsaw' ? t('low_grade') : '—');
+    html += '<tr'+(i===0?' class="best"':'')+'><td>'+icImg(r.tool.short)+r.tool[lang]+'</td><td>'+
+      fmt(r.hits*n)+'</td><td>'+(r.time?fmtTime(r.time*n):'—')+'</td><td>'+
+      (r.worn!=null?fmt(Math.ceil(r.worn*n)):'—')+'</td><td>'+spent+'</td></tr>';
+  });
+  document.getElementById('demo-tbl').innerHTML = html;
+}
+
+function initTables(){
+  const mr = lang==='ru' ? ['Молотовы','F1','Турель (НТ)'] : ['Molotovs','F1','Flame turret (LP)'];
+  let rows = '<tr><th>'+t('th_target')+'</th><th>HP</th><th>C4</th><th>'+(lang==='ru'?'Ракеты':'Rockets')+
+    '</th><th>'+(lang==='ru'?'Сачели':'Satchels')+'</th><th>'+(lang==='ru'?'Бобовки':'Beancans')+
+    '</th><th>'+(lang==='ru'?'Разрывные':'Explosive')+'</th><th>'+mr[0]+'</th><th>'+mr[1]+'</th><th>'+mr[2]+'</th></tr>';
+  Object.keys(RAID).forEach(k=>{
+    const t = RAID[k];
+    const cell = v => v===null||v===undefined ? '—' : fmt(v);
+    rows += '<tr><td>'+t[lang]+'</td><td>'+(t.hp?fmt(t.hp):'—')+'</td><td>'+cell(t.c4)+
+      '</td><td>'+cell(t.rocket)+'</td><td>'+cell(t.satchel)+'</td><td>'+cell(t.beancan)+
+      '</td><td>'+cell(t.explo)+'</td><td>'+cell(t.molotov)+'</td><td>'+cell(t.f1)+'</td><td>'+cell(t.furret)+'</td></tr>';
+  });
+  document.getElementById('full-raid').innerHTML = rows;
+  let wr = '<tr><th>'+t('th_weapon')+'</th><th>'+t('th_dmg')+'</th><th>'+t('th_rpm')+'</th><th>'+t('th_src')+'</th></tr>';
+  WEAPONS.forEach(w=>{
+    wr += '<tr><td>'+icImg(w.short)+w[lang]+'</td><td>'+w.dmg+'</td><td>'+w.rpm+'</td><td><span class="tag'+
+      (w.src==='loot'?' loot':'')+'">'+SRC_TAG[w.src][lang]+'</span></td></tr>';
+  });
+  document.getElementById('full-weapons').innerHTML = wr;
+}
+
+function applyStatic(){
+  document.documentElement.lang = lang;
+  document.title = lang==='ru' ? 'RAID CALC — калькулятор урона и рейда Rust'
+    : 'RAID CALC — Rust damage and raid calculator';
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const k = el.getAttribute('data-i');
+    if(I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+  document.getElementById('langBtn').textContent = lang==='ru' ? 'EN' : 'RU';
+}
+
+function applyLang(){
+  applyStatic();
+  fillTargets();
+  fillSelect('tool', Object.keys(TOOLS).map(k=>[TOOLS[k][lang]]));
+  fillObjSelect('weapon', WEAPONS);
+  fillObjSelect('headgear', HEADGEAR);
+  fillObjSelect('chest1', CHEST1);
+  fillObjSelect('chest2', CHEST2);
+  fillObjSelect('legs1', LEGS1);
+  fillObjSelect('legs2', LEGS2);
+  fillDemoTargets();
+  initTables();
+  updateRaid();
+  updatePvp();
+  updateDemo();
+}
+function fillObjSelect(sel, items){
+  const el = document.getElementById(sel);
+  const cur = el.value;
+  el.innerHTML = '';
+  items.forEach((it,i)=> el.appendChild(new Option(it[lang], String(i))));
+  if(cur) el.value = cur;
+  if(!el.value) el.selectedIndex = 0;
 }
 
 document.addEventListener('change', e=>{
-  if(e.target.id==='targetCount') getQty(false);
-  if(['target','tool','targetCount'].includes(e.target.id) || e.target.id==='duds') updateRaid();
-  if(['weapon','zone','headgear','chest1','chest2','legs1','legs2'].includes(e.target.id)){ if(e.target.id!=='weapon'&&e.target.id!=='zone') hazmatOn=false; updatePvp(); }
-});
-document.getElementById('targetCount').addEventListener('input', ()=>updateRaid(true));
-
-// снегопад
-(function(){
-  const box = document.querySelector('.snow');
-  if(!box) return;
-  const n = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 70;
-  for(let i=0;i<n;i++){
-    const f = document.createElement('i');
-    const size = 1.5 + Math.random()*3.5;
-    f.style.width = f.style.height = size.toFixed(1)+'px';
-    f.style.left = (Math.random()*100).toFixed(2)+'%';
-    const dur = 9 + Math.random()*18;
-    f.style.animationDuration = dur.toFixed(1)+'s';
-    f.style.animationDelay = (-Math.random()*dur).toFixed(1)+'s';
-    f.style.opacity = (0.25 + Math.random()*0.55).toFixed(2);
-    f.style.setProperty('--dx', (Math.random()*8-4).toFixed(1)+'vw');
-    box.appendChild(f);
+  if(['target','tool'].includes(e.target.id) || e.target.id==='duds') updateRaid();
+  if(e.target.id==='targetCount'){ updateRaid(); updateDemo(); }
+  if(['weapon','zone','headgear','chest1','chest2','legs1','legs2'].includes(e.target.id)){
+    if(e.target.id!=='weapon'&&e.target.id!=='zone') hazmatOn=false;
+    updatePvp();
   }
-})();
-let hazmatOn = false;
+  if(e.target.id==='demoTarget') updateDemo();
+});
 document.querySelectorAll('[data-preset]').forEach(b=> b.addEventListener('click', ()=>{
   const pr = PRESETS[b.dataset.preset];
   hazmatOn = !!pr.hazmat;
@@ -670,37 +865,60 @@ document.querySelectorAll('[data-preset]').forEach(b=> b.addEventListener('click
   }
   updatePvp();
 }));
-
+document.getElementById('sideSoft').addEventListener('click', ()=>{
+  demoSide='s';
+  document.getElementById('sideSoft').classList.add('on');
+  document.getElementById('sideHard').classList.remove('on');
+  updateDemo();
+});
+document.getElementById('sideHard').addEventListener('click', ()=>{
+  demoSide='h';
+  document.getElementById('sideHard').classList.add('on');
+  document.getElementById('sideSoft').classList.remove('on');
+  updateDemo();
+});
 document.getElementById('langBtn').addEventListener('click', ()=>{
-  L = L === 'ru' ? 'en' : 'ru';
-  try{ localStorage.setItem('rc-lang', L); }catch(e){}
+  lang = lang==='ru' ? 'en' : 'ru';
+  try{ localStorage.setItem('raidcalc-lang', lang); }catch(e){}
   applyLang();
 });
 
-function initTables(){
-  const t = TXT[L];
-  let rows = '<tr><th>'+t.thTarget+'</th><th>HP</th><th>C4</th><th>'+(L==='ru'?'Ракеты':'Rockets')+'</th><th>'+(L==='ru'?'Сачели':'Satchels')+'</th><th>'+(L==='ru'?'Бобовки':'Beancans')+'</th><th>'+(L==='ru'?'Разрывные':'Explo ammo')+'</th></tr>';
-  Object.keys(RAID).forEach(k=>{
-    const r = RAID[k];
-    const cell = v => v===null||v===undefined ? '—' : fmt(v);
-    rows += '<tr><td>'+trName(r)+'</td><td>'+(r.hp?fmt(r.hp):'—')+'</td><td>'+cell(r.c4)+
-      '</td><td>'+cell(r.rocket)+'</td><td>'+cell(r.satchel)+'</td><td>'+cell(r.beancan)+
-      '</td><td>'+cell(r.explo)+'</td></tr>';
-  });
-  document.getElementById('full-raid').innerHTML = rows;
-  let wr = '<tr><th>'+t.thWeapon+'</th><th>'+t.thDmg+'</th><th>'+t.thRpm+'</th><th>'+t.thWhere+'</th></tr>';
-  WEAPONS.forEach(w=>{
-    const tag = w[3] === 'loot' ? t.tagLoot : w[3];
-    wr += '<tr><td>'+w[0]+'</td><td>'+w[1]+'</td><td>'+w[2]+'</td><td><span class="tag'+
-      (w[3]==='loot'?' loot':'')+'">'+tag+'</span></td></tr>';
-  });
-  document.getElementById('full-weapons').innerHTML = wr;
-}
+// снег
+(function(){
+  const box = document.getElementById('snow');
+  for(let i=0;i<70;i++){
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = '❆';
+    const size = 8 + Math.random()*14;
+    f.style.left = (Math.random()*100) + '%';
+    f.style.fontSize = size + 'px';
+    f.style.opacity = 0.35 + Math.random()*0.5;
+    f.style.animationDuration = (7 + Math.random()*9) + 's';
+    f.style.animationDelay = (-Math.random()*16) + 's';
+    box.appendChild(f);
+  }
+})();
 
-fillTool();
-fillTargets();
-document.getElementById('target').value = 'stone_wall';
-applyLang();
+function initAll(){
+  fillTargets();
+  document.getElementById('target').value = 'stone_wall';
+  fillSelect('tool', Object.keys(TOOLS).map(k=>[TOOLS[k][lang]]));
+  fillObjSelect('weapon', WEAPONS);
+  fillObjSelect('headgear', HEADGEAR);
+  fillObjSelect('chest1', CHEST1);
+  fillObjSelect('chest2', CHEST2);
+  fillObjSelect('legs1', LEGS1);
+  fillObjSelect('legs2', LEGS2);
+  fillDemoTargets();
+  document.getElementById('demoTarget').value = 'stone_wall';
+  applyStatic();
+  initTables();
+  updateRaid();
+  updatePvp();
+  updateDemo();
+}
+initAll();
 
 const io = new IntersectionObserver(es=> es.forEach(e=>{
   if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); }
@@ -725,6 +943,10 @@ addEventListener('load', ()=>{
   checks.push(akHeadMask===2 ? 'OK ak mask head 2' : 'FAIL ak head ' + akHeadMask);
   const akChestHeavy = Math.ceil(100/(50*1*0.25));
   checks.push(akChestHeavy===8 ? 'OK heavy chest 8' : 'FAIL heavy chest ' + akChestHeavy);
+  const dj = DEMO.stone_wall.jackhammer;
+  checks.push(dj.s[0]===667 && dj.s[2]===9 ? 'OK demo jackhammer 667/9' : 'FAIL demo ' + JSON.stringify(dj));
+  const dw = DEMO.wood_wall.chainsaw;
+  checks.push(dw.s[0]===105 ? 'OK demo chainsaw wood 105' : 'FAIL demo chainsaw ' + dw.s[0]);
   out.textContent = checks.join('; ');
 });
 </script>
