@@ -105,25 +105,11 @@
     html{scroll-behavior:auto}}
   footer{border-top:1px solid var(--border); margin-top:50px; padding:26px 0 40px;
     color:var(--muted); font-size:13.5px}
-
-.cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:12px}
-.tcard{background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:10px 8px; cursor:pointer; text-align:center; user-select:none; transition:border-color .15s, box-shadow .15s}
-.tcard:hover{border-color:var(--accent)}
-.tcard.sel{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent)}
-.tcard img{width:44px; height:44px}
-.tcard .nm{font-size:13.5px; margin-top:6px; line-height:1.25}
-.tcard .sub{font-size:12.5px; color:var(--muted); margin-top:2px}
-.step{display:inline-flex; align-items:center; border:1px solid var(--border); border-radius:8px; overflow:hidden}
-.step button{background:var(--panel2); color:var(--text); border:0; width:36px; height:36px; font-size:18px; cursor:pointer}
-.step button:hover{background:var(--accent); color:#fff}
-.step input{width:54px; height:36px; text-align:center; background:var(--panel); color:var(--text); border:0; border-left:1px solid var(--border); border-right:1px solid var(--border); font-size:15px}
-.bbtn{background:var(--accent); color:#fff; border:0; border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer}
-.bbtn:hover{filter:brightness(1.12)}
-.bbtn.ghost{background:transparent; color:var(--text); border:1px solid var(--border)}
-.bbtn.ghost:hover{border-color:var(--accent); filter:none}
-.bdel{background:none; border:0; color:var(--muted); font-size:16px; cursor:pointer; padding:2px 8px}
-.bdel:hover{color:var(--danger)}
-#bPlan .tot td{font-weight:700; border-top:2px solid var(--border)}
+#langBtn{background:var(--accent); color:#fff; padding:8px 20px; font-size:15px}
+#langBtn:hover{filter:brightness(1.12); color:#fff}
+.faq-item{background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin:10px 0}
+.faq-item h3{margin:0 0 6px; font-size:16px; color:var(--accent)}
+.faq-item p{margin:0; font-size:14px; color:var(--text)}
 </style>
 </head>
 <body>
@@ -153,6 +139,7 @@
     <a href="#pvp" data-i="nav_pvp">Оружие против брони</a>
     <a href="#demo" data-i="nav_demo">Демонтаж инструментами</a>
     <a href="#tables" data-i="nav_tables">Справочные таблицы</a>
+    <a href="#faq" data-i="nav_faq">FAQ</a>
     <button id="langBtn" aria-label="Switch language">EN</button>
   </div>
 </nav>
@@ -190,44 +177,6 @@
     </div>
 
     <div class="panel reveal">
-      <h3 style="margin:2px 0 12px; font-size:18px" data-i="h_build">Собери свой рейд</h3>
-      <p class="note" style="margin-top:0" data-i="build_lead">Выбирай преграду картинкой, ставь количество и выбирай взрывчатку — так соберёшь весь рейд целиком. План сохраняется в браузере и отправляется тиммейтам ссылкой.</p>
-      <div id="bTargets" class="cards"></div>
-      <div id="bStepRow" style="display:none; align-items:center; gap:14px; margin-top:14px; flex-wrap:wrap">
-        <span id="bSelName" style="font-weight:600"></span>
-        <div class="step">
-          <button type="button" id="bMinus" aria-label="минус">&#8722;</button>
-          <input id="bCount" value="1" inputmode="numeric">
-          <button type="button" id="bPlus" aria-label="плюс">+</button>
-        </div>
-        <span style="color:var(--muted); font-size:13px" data-i="b_pick_tool_hint">Теперь выбери взрывчатку ниже</span>
-      </div>
-      <div id="bTools" class="cards"></div>
-      <div class="btnrow" style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-        <button type="button" class="bbtn" id="bAdd" data-i="b_add">Добавить в план</button>
-        <span class="note" id="bAddNote" style="margin:0"></span>
-      </div>
-      <div class="tbl" style="margin-top:14px"><table id="bPlan"></table></div>
-      <div class="btnrow" style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-        <button type="button" class="bbtn ghost" id="bCopy" data-i="b_copy">Скопировать ссылку на план</button>
-        <button type="button" class="bbtn ghost" id="bClear" data-i="b_clear">Очистить план</button>
-        <span class="note" id="bCopyNote" style="margin:0"></span>
-      </div>
-    </div>
-
-    <div class="panel reveal">
-      <h3 style="margin:2px 0 12px; font-size:18px" data-i="h_rev">Обратный расчёт: на что хватит серы</h3>
-      <p class="note" style="margin-top:0" data-i="rev_lead">Введи, сколько серы накопил — покажу, сколько преград и какой взрывчаткой откроешь. По умолчанию для каждой преграды подбирается самый дешёвый способ.</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px">
-        <label class="note" style="margin:0" for="revBudget" data-i="rev_budget">Сколько серы</label>
-        <input id="revBudget" inputmode="numeric" value="10000" style="width:140px; background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:15.5px; text-align:center">
-        <select id="revTool" style="width:auto; min-width:190px"></select>
-      </div>
-      <div class="tbl" style="margin-top:12px"><table id="revOut"></table></div>
-      <div class="note" id="revNote" style="margin-top:8px"></div>
-    </div>
-
-    <div class="panel reveal">
       <h3 style="margin:2px 0 12px; font-size:18px" data-i="h_ways">Все способы по выбранной преграде</h3>
       <div class="tbl"><table id="raid-cmp"></table></div>
       <div class="note" id="combo-note"></div>
@@ -237,6 +186,18 @@
       <h3 style="margin:2px 0 10px; font-size:18px" data-i="h_mix">Самая дешёвая смесь</h3>
       <p class="note" style="margin-top:0" data-i="mix_note">Комбинация разных взрывчаток, которой хватает на преграду по минимуму серы. Смешивать обычно выгодно: последний заряд почти всегда уходит впустую, а разрывные патроны добивают остаток за копейки.</p>
       <div class="kv" id="combo-out"><span>—</span><b>—</b></div>
+    </div>
+
+    <div class="panel reveal" id="planPanel">
+      <h3 style="margin:2px 0 10px; font-size:18px" data-i="h_plan">Мой рейд — план из нескольких преград</h3>
+      <p class="note" style="margin-top:0" data-i="plan_note">Добавляй преграды в план одним кликом — калькулятор сложит расход серы и взрывчатки на весь рейд целиком. План хранится в браузере и передаётся ссылкой.</p>
+      <div class="btnrow">
+        <button class="chip" id="planAdd" data-i="b_add">+ Добавить текущий расчёт</button>
+        <button class="chip" id="planShare" data-i="b_share">Скопировать ссылку на план</button>
+        <button class="chip" id="planClear" data-i="b_clear">Очистить</button>
+      </div>
+      <div class="tbl"><table id="plan-tbl"></table></div>
+      <div class="note" id="plan-note"></div>
     </div>
 
     <p class="note" data-i="side_note">Урон разрывных патронов указан с сильной стороны стены. С слабой (внутренней, с рамой) их нужно меньше: на каменную стену 167 вместо 185. C4, ракетам и сачелям сторона не важна. Сачели дают осечку в ~20% случаев, бобовки — в ~15%.</p>
@@ -337,7 +298,7 @@
     <div class="panel reveal">
       <h3 style="margin:2px 0 12px; font-size:18px" data-i="h_fullraid">Расход взрывчатки (сильная сторона, вплотную)</h3>
       <div class="tbl"><table id="full-raid"></table></div>
-      <p class="note" data-i="fullraid_note">Сера: C4 — 2 200, ракета — 1 400, сачель — 480, бобовка — 120, разрывной патрон — 25. Двойные двери, треугольные люки и решётки пола ломаются как одинарные двери и люки того же материала, ступени и лестницы — как стены. Осечки сачелей и бобовок не учтены.</p>
+      <p class="note" data-i="fullraid_note">Сера: C4 — 2 200, ракета — 1 400, сачель — 480, бобовка — 120, разрывной патрон — 25. Молотов — 50 ТНК и 10 ткани, огонь работает только по дереву. Двойные двери, треугольные люки и решётки пола ломаются как одинарные двери и люки того же материала, ступени и лестницы — как стены. Осечки сачелей и бобовок не учтены.</p>
     </div>
 
     <div class="panel reveal">
@@ -345,6 +306,14 @@
       <div class="tbl"><table id="full-weapons"></table></div>
       <p class="note" data-i="fullweapons_note">У дробовиков, луков и гвоздемёта свои множители головы — в калькулятор они не включены. Цифры ванильные; на серверах с изменённым уроном всё будет отличаться.</p>
     </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2 data-i="faq_h">FAQ: сколько C4, ракет и сачелей нужно в Rust</h2>
+    <p class="sub" data-i="faq_lead"></p>
+    <div id="faqList"></div>
   </div>
 </section>
 
@@ -375,7 +344,7 @@ const TOOLS = {
   explo:{ru:'Разрывной патрон 5.56 (из АК до 20 м)', en:'Explosive 5.56 (AK, up to 20 m)', short:'ammo.rifle.explosive', sulfur:25, dudP:0},
   molotov:{ru:'Коктейль Молотова', en:'Molotov cocktail', short:'molotovcocktail', sulfur:0, fuel:50, dudP:0, fireWood:true},
   f1:{ru:'Граната F1', en:'F1 grenade', short:'grenade.f1', sulfur:60, dudP:0},
-  furret:{ru:'Огненная турель', en:'Flame turret', short:'flameturret', sulfur:0, fuel:1, dudP:0, fireWood:true}
+  furret:{ru:'Огненная турель', en:'Flame turret', short:'flameturret', sulfur:0, fuel:100, dudP:0, fireWood:true}
 };
 const RAID = {
   wood_wall:{ru:'Деревянная стена', en:'Wood wall', hp:250, c4:1, rocket:2, satchel:3, beancan:13, explo:47, molotov:4, f1:60, furret:196,
@@ -564,42 +533,36 @@ const I18N = {
     demo_note2:'Отбойник и бензопила расходуют низкосортное топливо; у отбойника время удара мало, но износ высокий. Самодельные патроны и картечь считаются выстрелами: с мягкой стороны камень принимает 1% урона пулей, с жёсткой 0,5%.',
     th_tool:'Инструмент', th_hits:'Ударов', th_time:'Время', th_worn:'Износится', th_spend:'Расход',
     h_tables:'Справочные таблицы', h_fullraid:'Расход взрывчатки (сильная сторона, вплотную)',
-    fullraid_note:'Сера: C4 — 2 200, ракета — 1 400, сачель — 480, бобовка — 120, разрывной патрон — 25. Двойные двери, треугольные люки и решётки пола ломаются как одинарные двери и люки того же материала, ступени и лестницы — как стены. Осечки сачелей и бобовок не учтены.',
+    fullraid_note:'Сера: C4 — 2 200, ракета — 1 400, сачель — 480, бобовка — 120, разрывной патрон — 25. Молотов — 50 ТНК и 10 ткани, огонь работает только по дереву. Двойные двери, треугольные люки и решётки пола ломаются как одинарные двери и люки того же материала, ступени и лестницы — как стены. Осечки сачелей и бобовок не учтены.',
     h_fullweapons:'Урон оружия (в корпус без брони)',
     fullweapons_note:'У дробовиков, луков и гвоздемёта свои множители головы — в калькулятор они не включены. Цифры ванильные; на серверах с изменённым уроном всё будет отличаться.',
     th_target:'Цель', th_count:'Количество', th_weapon:'Оружие', th_dmg:'Урон', th_rpm:'Выстрелов/мин',
     th_src:'Где взять', th_zone:'Зона', th_prot:'Защита', th_shots:'Выстрелов',
-    footer:'Данные: таблица рейда Magic Rust (сборка 25824448), rust.wiki по демонтажу (сборка 26921919, декабрь 2026), гайды Rustolom, RustFind и Timesaver. Иконки предметов — RustLabs (rustlabs.com). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены.',
+        nav_faq:'FAQ',
+    faq_h:'FAQ: сколько C4, ракет и сачелей нужно в Rust',
+    faq_lead:'Самые частые вопросы рейдеров — с точными цифрами из калькулятора выше.',
+    faq_q1:'Сколько C4 нужно на каменную стену?',
+    faq_a1:'2 C4 — это 4 400 серы. Чуть дешевле выйдет комбинация: 1 C4 + 84 разрывных патрона, около 4 300 серы. Ракет нужно 4 (5 600 серы), сачелей — 10 (4 800).',
+    faq_q2:'Сколько ракет на гаражную дверь?',
+    faq_a2:'Гаражка (600 HP) берётся 3 ракетами (4 200 серы), 2 C4 (4 400) или 9 сачелями (4 320). Самый дешёвый вариант — 150 разрывных патронов (3 750 серы).',
+    faq_q3:'Сколько сачелей на деревянную дверь?',
+    faq_a3:'2 сачеля (960 серы). Железную дверь берут 4 сачелями (1 920 серы), МВК-дверь — 15 (7 200 серы).',
+    faq_q4:'Работает ли огонь (молотов, огненная турель) по камню и металлу?',
+    faq_a4:'Нет. Коктейль Молотова и огненная турель наносят урон только деревянным постройкам: деревянная стена — 4 молотова, высокий деревянный забор — 8. По камню, металлу и МВК огонь бесполезен.',
+    faq_q5:'Какая самая дешёвая взрывчатка в Rust?',
+    faq_a5:'Разрывной патрон 5.56 — 25 серы за штуку. На деревянных и железных дверях он дешевле всего: железная дверь — 63 патрона (1 575 серы) против 2 200 за C4. Со камня и выше выгоднее C4.',
+    faq_q6:'Есть ли мягкая сторона у высоких заборов?',
+    faq_a6:'Нет. У высоких внешних заборов и калиток мягкой стороны нет — стоимость рейда одинакова с любой стороны. У обычных стен разница по сере для взрывчатки небольшая (около 6 %), а кайлом мягкая сторона разбирается заметно быстрее.',
+    footer:'Данные: таблица рейда Magic Rust (сборка 25824448), rust.wiki по демонтажу (сборка 26921919, декабрь 2026), гайды Rustolom, RustFind и Timesaver. Иконки предметов — RustLabs (rustlabs.com). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены. Гаражная дверь и высокие заборы — по таблицам RustLabs, декабрь 2026.',
     no_dmg:'нет данных', best_tool:'Самый быстрый способ',
     for_n:'для N шт.', miss_note:'Осечки: сачели ~20%, бобовки ~15%. Закладывай запас.',
     none_note:'Эту преграду этой взрывчаткой лучше не брать — см. таблицу способов ниже.',
-    nt:'ТНК',
-    fire_stone:'Огонь не берёт камень, металл и МВК — см. таблицу способов ниже.',
-    fire_wood_only:'Огонь работает только по дереву.',
+    nt:'ТНК', fire_stone:'Огонь не берёт камень, металл и МВК — см. таблицу способов ниже.',
     combo_calc:'Оценка: количества подобраны под HP преграды, сера посчитана по базовым рецептам. Осечки не учтены.',
     combo_none:'Достоверных цифр по всем видам урона для этой преграды мало, смесь не считаем. Бери самый дешёвый вариант из таблицы способов выше.',
     dmg_shot:'урона за выстрел', shots_word:'выстр.', hazmat_note:'Костюм химзащиты занимает все слоты сразу: 30% на всё тело, комбинации с бронёй не работают.',
     low_grade:'низкосортное топливо', fuel_note:'нужна заправка низкосортным топливом, отбойнику — верстак 2 ур.',
-    u_per_hit:'урона за удар', units:'шт.',
-    h_build:'Собери свой рейд',
-    build_lead:'Выбирай преграду картинкой, ставь количество и выбирай взрывчатку — так соберёшь весь рейд целиком. План сохраняется в браузере и отправляется тиммейтам ссылкой.',
-    b_pick_tool_hint:'Теперь выбери взрывчатку ниже',
-    b_add:'Добавить в план', b_copy:'Скопировать ссылку на план', b_clear:'Очистить план',
-    b_pick:'Сначала выбери преграду и взрывчатку.', b_added:'Добавлено в план.',
-    b_th_target:'Преграда', b_th_tool:'Взрывчатка',
-    b_empty:'План пуст — добавь преграды из списка выше.',
-    b_empty_note:'План пуст — добавь хотя бы одну преграду.',
-    h_rev:'Обратный расчёт: на что хватит серы',
-    rev_lead:'Введи, сколько серы накопил — покажу, сколько преград и какой взрывчаткой откроешь. По умолчанию для каждой преграды подбирается самый дешёвый способ.',
-    rev_budget:'Сколько серы',
-    rev_auto:'Самая дешёвая',
-    rev_th_count:'Откроешь, шт.',
-    rev_th_spend:'Потратится, сера',
-    rev_th_rem:'Останется',
-    rev_none:'Мало серы — ни одной преграды пока не вскрывается. Самый дешёвый старт — сачель (480 серы за штуку).',
-    rev_fuel_note:'Огненные способы (молотовы, турель) в обратном расчёте не участвуют — они тратят низкосортное топливо, а не серу.',
-    b_copied:'Ссылка скопирована — отправь тиммейтам.',
-    b_total:'Итого:', b_remove:'Убрать из плана'
+    u_per_hit:'урона за удар', units:'шт.'
   },
   en:{
     nav_raid:'Raid calculator', nav_pvp:'Weapons vs armor', nav_demo:'Tool demolition',
@@ -628,42 +591,44 @@ const I18N = {
     demo_note2:'The jackhammer and chainsaw consume low grade fuel; the jackhammer swings fast but wears fast too. Handmade shells and buckshot are counted in shots: stone takes 1% bullet damage from the soft side, 0.5% from the hard side.',
     th_tool:'Tool', th_hits:'Hits', th_time:'Time', th_worn:'Worn out', th_spend:'Cost',
     h_tables:'Reference tables', h_fullraid:'Explosive cost (strong side, point-blank)',
-    fullraid_note:'Sulfur: C4 — 2,200, rocket — 1,400, satchel — 480, beancan — 120, explosive ammo — 25. Molotov: 50 low grade fuel each; the flame turret burns about 10 fuel per minute — fire works on wood only. Double doors, triangular hatches and floor grills break like single doors and hatches of the same material, stairs and ramps — like walls. High external fences have no soft side. Satchel and beancan misfires are not included.',
+    fullraid_note:'Sulfur: C4 — 2,200, rocket — 1,400, satchel — 480, beancan — 120, explosive ammo — 25. Molotov — 50 low grade fuel (LG) and 10 cloth, fire works only on wood. Double doors, triangular hatches and floor grills break like single doors and hatches of the same material, stairs and ramps — like walls. Satchel and beancan misfires are not included.',
     h_fullweapons:'Weapon damage (chest, no armor)',
     fullweapons_note:'Shotguns, bows and the nailgun have their own headshot multipliers — they are not in the calculator. Numbers are vanilla; on servers with modified damage everything will differ.',
     th_target:'Target', th_count:'Count', th_weapon:'Weapon', th_dmg:'Damage', th_rpm:'RPM',
     th_src:'Source', th_zone:'Zone', th_prot:'Protection', th_shots:'Shots',
-    footer:'Data: Magic Rust raid table (build 25824448), rust.wiki demolition numbers (build 26921919, Dec 2026), Rustolom, RustFind and Timesaver guides. Item icons — RustLabs (rustlabs.com). Facepunch patches values regularly — verify in game before a big raid. The 40-mm rocket, MLRS and other rare tools are not included.',
+        nav_faq:'FAQ',
+    faq_h:'FAQ: how many C4, rockets and satchels you need in Rust',
+    faq_lead:'The most common raider questions — with exact numbers from the calculator above.',
+    faq_q1:'How many C4 for a stone wall?',
+    faq_a1:'2 C4 — 4,400 sulfur. A mixed route is slightly cheaper: 1 C4 + 84 explosive rounds, about 4,300 sulfur. It takes 4 rockets (5,600 sulfur) or 10 satchel charges (4,800).',
+    faq_q2:'How many rockets for a garage door?',
+    faq_a2:'A garage door (600 HP) takes 3 rockets (4,200 sulfur), 2 C4 (4,400) or 9 satchel charges (4,320). The cheapest option is 150 explosive rounds (3,750 sulfur).',
+    faq_q3:'How many satchels for a wooden door?',
+    faq_a3:'2 satchel charges (960 sulfur). A sheet metal door takes 4 (1,920 sulfur), an armored door takes 15 (7,200 sulfur).',
+    faq_q4:'Does fire (molotov, flame turret) work on stone and metal?',
+    faq_a4:'No. Molotov cocktails and the flame turret only damage wood: a wood wall takes 4 molotovs, a high external wooden fence takes 8. Fire is useless against stone, metal and HQM.',
+    faq_q5:'What is the cheapest explosive in Rust?',
+    faq_a5:'Explosive 5.56 ammo — 25 sulfur per round. On wood and sheet metal doors it is the cheapest: a sheet metal door takes 63 rounds (1,575 sulfur) vs 2,200 for one C4. From stone up, C4 wins.',
+    faq_q6:'Do high external walls have a soft side?',
+    faq_a6:'No. High external fences and gates have no soft side — the raid cost is the same from any direction. On regular walls the sulfur difference for explosives is small (about 6%), while a pickaxe chews through the soft side much faster.',
+    footer:'Data: Magic Rust raid table (build 25824448), rust.wiki demolition numbers (build 26921919, Dec 2026), Rustolom, RustFind and Timesaver guides. Item icons — RustLabs (rustlabs.com). Facepunch patches values regularly — verify in game before a big raid. The 40-mm rocket, MLRS and other rare tools are not included. Garage door and high external fences — RustLabs tables, Dec 2026.',
     no_dmg:'no data', best_tool:'Fastest method',
     for_n:'for N pcs.', miss_note:'Misfires: satchels ~20%, beancans ~15%. Keep spares.',
     none_note:'Do not use this explosive on this target — see the methods table below.',
-    nt:'LG',
-    fire_stone:'Fire does not affect stone, metal or HQM — see the methods table below.',
-    fire_wood_only:'Fire works on wood only.',
+    nt:'LG', fire_stone:'Fire does not affect stone, metal or HQM — see the methods table below.',
     combo_calc:'Estimate: quantities are matched to the target HP, sulfur is counted by base recipes. Misfires not included.',
     combo_none:'Not enough reliable damage numbers for this target, so no mix. Take the cheapest option from the methods table above.',
     dmg_shot:'damage per shot', shots_word:'shots', hazmat_note:'The hazmat suit occupies all slots at once: 30% over the whole body, combinations with armor do not work.',
     low_grade:'low grade fuel', fuel_note:'needs low grade fuel refills; the jackhammer needs a tier-2 workbench.',
     u_per_hit:'damage per hit', units:'pcs.',
-    h_build:'Build your raid',
-    build_lead:'Pick targets by picture, set the count, choose the explosive — and assemble the whole raid. The plan is saved in your browser and shared as a link.',
-    b_pick_tool_hint:'Now pick the explosive below',
-    b_add:'Add to plan', b_copy:'Copy plan link', b_clear:'Clear plan',
-    b_pick:'Pick a target and an explosive first.', b_added:'Added to the plan.',
-    b_th_target:'Target', b_th_tool:'Explosive',
-    b_empty:'Plan is empty — add targets from the list above.',
-    b_empty_note:'The plan is empty — add at least one target.',
-    h_rev:'Reverse calc: what can your sulfur open',
-    rev_lead:'Enter how much sulfur you have — see how many targets you can open. By default the cheapest explosive is picked for each target.',
-    rev_budget:'Sulfur amount',
-    rev_auto:'Cheapest',
-    rev_th_count:'You can open',
-    rev_th_spend:'Sulfur spent',
-    rev_th_rem:'Left over',
-    rev_none:'Not enough sulfur to open anything yet. Satchel charge (480 per piece) is the cheapest start.',
-    rev_fuel_note:'Fire options (molotovs, flame turret) are excluded here — they burn low grade fuel, not sulfur.',
-    b_copied:'Link copied — send it to your teammates.',
-    b_total:'Total:', b_remove:'Remove from plan'
+    h_plan:'My raid — multi-target plan',
+    plan_note:'Add targets to your plan with one click — the calculator totals sulfur and explosives for the whole raid. The plan is stored in your browser and shared as a link.',
+    b_add:'+ Add current setup', b_share:'Copy plan link', b_clear:'Clear',
+    th_target:'Target', th_way:'Method', th_qty:'Qty', th_cost:'Cost',
+    plan_empty:'Plan is empty: pick a target and explosive above, then press “Add current setup”.',
+    plan_total:'Total', plan_copied:'Plan link copied — send it to your teammates.',
+    plan_copy_fail:'Copy failed — select the address bar and send the link manually.',
+    plan_misfires:'+ misfires', plan_del:'Remove from plan'
   }
 };
 let lang = (navigator.language||'ru').slice(0,2) === 'ru' ? 'ru' : 'en';
@@ -816,6 +781,78 @@ function updateRaid(){
   }
 }
 
+
+// ===== Мой рейд =====
+const PLAN_KEY = 'raidcalc-plan';
+let plan = [];
+function planRec(r){
+  const tg = RAID[r.t], w = TOOLS[r.tool], per = tg[r.tool];
+  if(per === null || per === undefined) return {ok:false, tg, w};
+  const c = per * r.n;
+  let extra = 0;
+  if(r.d){ if(r.tool==='satchel') extra = Math.ceil(c/5); if(r.tool==='beancan') extra = Math.ceil(c/7); }
+  const fuelMode = !w.sulfur && w.fuel;
+  return {ok:true, tg, w, c, extra, fuelMode, cost: c * (fuelMode ? w.fuel : w.sulfur)};
+}
+function planRender(){
+  const tbl = document.getElementById('plan-tbl');
+  const note = document.getElementById('plan-note');
+  if(!tbl) return;
+  if(!plan.length){ tbl.innerHTML=''; note.textContent = t('plan_empty'); return; }
+  let rows = '<tr><th>'+t('th_target')+'</th><th>'+t('th_way')+'</th><th>'+t('th_qty')+'</th><th>'+t('th_cost')+'</th><th></th></tr>';
+  let sumS = 0, sumF = 0, anyDud = false;
+  const ammo = {};
+  plan.forEach((r,i)=>{
+    const q = planRec(r);
+    const del = '<button class="chip" data-del="'+i+'" aria-label="'+t('plan_del')+'" style="padding:2px 10px">✕</button>';
+    if(!q.ok){ rows += '<tr><td>'+q.tg[lang]+'</td><td>'+icImg(q.w.short)+q.w[lang]+'</td><td>—</td><td colspan="2" style="color:var(--muted)">'+t('no_dmg')+'</td></tr>'; return; }
+    rows += '<tr><td>'+q.tg[lang]+(r.n>1?' × '+r.n:'')+'</td><td>'+icImg(q.w.short)+q.w[lang]+'</td><td>'+fmt(q.c+q.extra)+' '+t('units')+(q.extra?' ('+t('plan_misfires')+')':'')+'</td><td>'+fmt(q.cost)+' '+(q.fuelMode? t('nt') : t('sulfur').toLowerCase())+'</td><td>'+del+'</td></tr>';
+    if(q.fuelMode) sumF += q.cost; else sumS += q.cost;
+    if(q.extra) anyDud = true;
+    ammo[r.tool] = (ammo[r.tool]||0) + q.c + q.extra;
+  });
+  const ammoStr = Object.keys(ammo).map(k=> fmt(ammo[k]) + ' ' + TOOLS[k][lang].toLowerCase()).join(', ');
+  const sumStr = (sumS? fmt(sumS)+' '+t('sulfur').toLowerCase():'') + (sumS && sumF ? ' + ' : '') + (sumF? fmt(sumF)+' '+t('nt') : '');
+  rows += '<tr class="best"><td><b>'+t('plan_total')+'</b></td><td colspan="2">'+(ammoStr||'—')+'</td><td colspan="2"><b>'+(sumStr||'—')+'</b></td></tr>';
+  tbl.innerHTML = rows;
+  tbl.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{ plan.splice(+b.getAttribute('data-del'),1); planSave(); });
+  note.textContent = anyDud ? t('miss_note') : '';
+}
+function planLoad(){
+  try{ const raw = localStorage.getItem(PLAN_KEY); if(raw) plan = JSON.parse(raw) || []; }catch(e){ plan = []; }
+  plan = plan.filter(r => RAID[r.t] && TOOLS[r.tool]);
+  planRender();
+}
+function planSave(){ try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(e){} planRender(); }
+function planAdd(){
+  try{ym(116300533,'reachGoal','plan_add')}catch(e){}
+  plan.push({t: document.getElementById('target').value,
+    tool: Object.keys(TOOLS)[document.getElementById('tool').selectedIndex],
+    n: Math.max(1, Math.floor(+document.getElementById('targetCount').value) || 1),
+    d: document.getElementById('duds').checked ? 1 : 0});
+  if(plan.length > 20) plan.shift();
+  planSave();
+}
+function planClear(){ plan = []; planSave(); }
+function planShare(){
+  try{ym(116300533,'reachGoal','plan_share')}catch(e){}
+  const parts = plan.map(r=> [r.t, r.n, r.tool, r.d].join('*')).join('|');
+  const url = location.origin + location.pathname + '#plan=' + encodeURIComponent(parts);
+  const done = ok => { const n = document.getElementById('plan-note'); if(n) n.textContent = ok ? t('plan_copied') : t('plan_copy_fail'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>done(true), ()=>done(false));
+  } else done(false);
+}
+function planFromUrl(){
+  const pm = location.hash.match(/plan=([^&]+)/);
+  if(!pm) return;
+  try{
+    plan = decodeURIComponent(pm[1]).split('|').filter(Boolean).map(s=>{
+      const p = s.split('*');
+      return {t:p[0], tool:p[2], n: Math.max(1, Math.floor(+p[1])||1), d: p[3]==='1'?1:0};
+    }).filter(r => RAID[r.t] && TOOLS[r.tool]);
+  }catch(e){}
+}
 let hazmatOn = false;
 function updatePvp(){
   const w = WEAPONS[+document.getElementById('weapon').value];
@@ -883,10 +920,7 @@ function updateDemo(){
 }
 
 function initTables(){
-  const mr = lang==='ru' ? ['Молотовы','F1','Турель (ТНК)'] : ['Molotovs','F1','Flame turret (LP)'];
-  let rows = '<tr><th>'+t('th_target')+'</th><th>HP</th><th>C4</th><th>'+(lang==='ru'?'Ракеты':'Rockets')+
-    '</th><th>'+(lang==='ru'?'Сачели':'Satchels')+'</th><th>'+(lang==='ru'?'Бобовки':'Beancans')+
-    '</th><th>'+(lang==='ru'?'Разрывные':'Explosive')+'</th><th>'+mr[0]+'</th><th>'+mr[1]+'</th><th>'+mr[2]+'</th></tr>';
+  let rows = '<tr><th>'+t('th_target')+'</th><th>HP</th><th>C4</th><th>'+(lang==='ru'?'Ракеты':'Rockets')+'</th><th>'+(lang==='ru'?'Сачели':'Satchels')+'</th><th>'+(lang==='ru'?'Бобовки':'Beancans')+'</th><th>'+(lang==='ru'?'Разрывные':'Explosive')+'</th>'+(lang==='ru'?'<th>Молотовы</th><th>F1</th><th>Турель ('+t('nt')+')</th>':'<th>Molotovs</th><th>F1</th><th>Turret ('+t('nt')+')</th>')+'</tr>';
   Object.keys(RAID).forEach(k=>{
     const t = RAID[k];
     const cell = v => v===null||v===undefined ? '—' : fmt(v);
@@ -914,57 +948,17 @@ function applyStatic(){
   document.getElementById('langBtn').textContent = lang==='ru' ? 'EN' : 'RU';
 }
 
-const REV_TOOLS = ['c4','rocket','satchel','beancan','explo','f1'];
-function updateRev(){
-  const out = document.getElementById('revOut');
-  const note = document.getElementById('revNote');
-  if(!out || !note) return;
-  const sel = document.getElementById('revTool');
-  const cur = sel.value || 'auto';
-  sel.innerHTML = '';
-  sel.appendChild(new Option(t('rev_auto'), 'auto'));
-  REV_TOOLS.forEach(k=> sel.appendChild(new Option(TOOLS[k][lang], k)));
-  if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
-  const n = Math.max(0, Math.floor(+String(document.getElementById('revBudget').value).replace(/[^\d]/g,'') || 0));
-  const pick = sel.value;
-  const rows = [];
-  Object.keys(RAID).forEach(k=>{
-    const r = RAID[k];
-    let best = null;
-    if(pick !== 'auto'){
-      const d = r.dmg[pick];
-      if(d) best = {tool:pick, per:Math.ceil(r.hp/d)*TOOLS[pick].sulfur};
-    } else {
-      REV_TOOLS.forEach(tt=>{
-        const d = r.dmg[tt];
-        if(d && TOOLS[tt].sulfur>0){
-          const per = Math.ceil(r.hp/d)*TOOLS[tt].sulfur;
-          if(!best || per<best.per) best = {tool:tt, per:per};
-        }
-      });
-    }
-    if(best){
-      const cnt = Math.floor(n/best.per);
-      rows.push({k:k, tool:best.tool, per:best.per, cnt:cnt, rem:n-cnt*best.per});
-    }
-  });
-  rows.sort((a,b)=> (b.cnt-a.cnt) || (a.per-b.per));
-  let html = '<tr><th>'+t('b_th_target')+'</th><th>'+t('b_th_tool')+'</th><th>'+t('rev_th_count')+'</th><th>'+t('rev_th_spend')+'</th><th>'+t('rev_th_rem')+'</th></tr>';
-  let shown = 0;
-  rows.forEach(r=>{
-    if(r.cnt<=0) return;
-    shown++;
-    html += '<tr><td>'+RAID[r.k][lang]+'</td><td>'+TOOLS[r.tool][lang]+'</td><td><b>'+r.cnt+'</b></td><td>'+fmt(r.per*r.cnt)+'</td><td>'+fmt(r.rem)+'</td></tr>';
-  });
-  out.innerHTML = html;
-  note.textContent = (n>0 && shown>0) ? t('rev_fuel_note') : t('rev_none');
+function buildFaq(){
+  const box = document.getElementById('faqList');
+  if(!box || !I18N[lang].faq_q1) return;
+  box.innerHTML = '';
+  for(let i = 1; i <= 6; i++){
+    const d = document.createElement('div'); d.className = 'faq-item';
+    const h = document.createElement('h3'); h.textContent = I18N[lang]['faq_q'+i];
+    const p = document.createElement('p'); p.textContent = I18N[lang]['faq_a'+i];
+    d.appendChild(h); d.appendChild(p); box.appendChild(d);
+  }
 }
-document.getElementById('revBudget').addEventListener('input', ()=> updateRev());
-document.getElementById('revTool').addEventListener('change', ()=> updateRev());
-document.getElementById('revBudget').addEventListener('change', ()=>{ try{ ym(116300533,'reachGoal','reverse_calc'); }catch(e){} });
-document.getElementById('bAdd').addEventListener('click', ()=>{ try{ ym(116300533,'reachGoal','plan_add'); }catch(e){} });
-document.getElementById('bCopy').addEventListener('click', ()=>{ try{ ym(116300533,'reachGoal','plan_share'); }catch(e){} });
-
 function applyLang(){
   applyStatic();
   fillTargets();
@@ -977,11 +971,11 @@ function applyLang(){
   fillObjSelect('legs2', LEGS2);
   fillDemoTargets();
   initTables();
-  renderB();
   updateRaid();
   updatePvp();
   updateDemo();
-  updateRev();
+  planRender();
+  buildFaq();
 }
 function fillObjSelect(sel, items){
   const el = document.getElementById(sel);
@@ -1018,156 +1012,15 @@ document.getElementById('sideSoft').addEventListener('click', ()=>{
   document.getElementById('sideSoft').classList.add('on');
   document.getElementById('sideHard').classList.remove('on');
   updateDemo();
-  updateRev();
 });
 document.getElementById('sideHard').addEventListener('click', ()=>{
   demoSide='h';
   document.getElementById('sideHard').classList.add('on');
   document.getElementById('sideSoft').classList.remove('on');
   updateDemo();
-  updateRev();
 });
-// ---- Собери свой рейд ----
-const B_TARGETS = Object.keys(RAID).filter(k=>RAID[k].hp);
-const BSHORT = {wood_wall:'wall.wood', stone_wall:'wall.stone', metal_wall:'wall.metal', armored_wall:'wall.hqm',
-  hwood_fence:'wall.external.high', hwood_gate:'gates.external.high.wood', hstone_fence:'wall.external.high.stone',
-  hstone_gate:'gates.external.high.stone', wood_door:'door.hinged.wood', iron_door:'door.hinged.metal',
-  armored_door:'door.hinged.toptier', garage:'wall.frame.garagedoor', tc:'cupboard.tool'};
-const BFALLBACK = {wood_wall:'wood', stone_wall:'stones', metal_wall:'metal.fragments', armored_wall:'metal.refined',
-  hwood_fence:'wood', hwood_gate:'wood', hstone_fence:'stones', hstone_gate:'stones',
-  wood_door:'door.hinged.wood', iron_door:'metal.fragments', armored_door:'metal.refined', garage:'metal.fragments', tc:'wood'};
-let bTarget = null, bTool = null, plan = [];
-
-function icErr3(el){
-  const a1 = el.getAttribute('data-alt');
-  if(a1){ el.removeAttribute('data-alt'); el.src = a1; return; }
-  const a2 = el.getAttribute('data-alt2');
-  if(a2){ el.removeAttribute('data-alt2'); el.src = a2; return; }
-  el.style.display = 'none';
-}
-function icCard(short, fb){
-  return '<img class="ic-big" alt="" loading="lazy" src="' + ICON(short) + '" data-alt="' + ICON2(short) +
-    '" data-alt2="' + ICON(fb || 'wood') + '" onerror="icErr3(this)">';
-}
-function planCost(rows){
-  let sulf = 0, fuel = 0;
-  rows.forEach(x=>{
-    const r = RAID[x.t], w = TOOLS[x.k];
-    const c = r[x.k] * x.n;
-    if(w.sulfur > 0) sulf += c * w.sulfur; else if(w.fuel) fuel += c * w.fuel;
-  });
-  return {sulf, fuel};
-}
-function renderTargets(){
-  const el = document.getElementById('bTargets');
-  el.innerHTML = B_TARGETS.map(k=>{
-    const r = RAID[k];
-    return '<div class="tcard' + (bTarget===k ? ' sel' : '') + '" data-t="' + k + '">' + icCard(BSHORT[k], BFALLBACK[k]) +
-      '<div class="nm">' + r[lang] + '</div><div class="sub">' + fmt(r.hp) + ' HP</div></div>';
-  }).join('');
-  el.querySelectorAll('.tcard').forEach(c=> c.addEventListener('click', ()=>{
-    bTarget = c.dataset.t; bTool = null; renderTargets(); renderTools();
-  }));
-}
-function renderTools(){
-  const el = document.getElementById('bTools');
-  const box = document.getElementById('bStepRow');
-  if(!bTarget){ box.style.display = 'none'; el.innerHTML = ''; return; }
-  const r = RAID[bTarget];
-  document.getElementById('bSelName').textContent = r[lang];
-  box.style.display = 'flex';
-  el.innerHTML = Object.keys(TOOLS).filter(k=> r[k] !== null && r[k] !== undefined).map(k=>{
-    const w = TOOLS[k], need = r[k];
-    const sulf = w.sulfur > 0 ? need * w.sulfur : null;
-    const fuel = (!w.sulfur && w.fuel) ? need * w.fuel : null;
-    return '<div class="tcard' + (bTool===k ? ' sel' : '') + '" data-k="' + k + '">' + icImg(w.short) +
-      '<div class="nm">' + w[lang] + '</div><div class="sub">' + fmt(need) + ' ' + t('units') +
-      (sulf !== null ? ' · ' + fmt(sulf) + ' ' + t('sulfur').toLowerCase() : '') +
-      (fuel !== null ? ' · ' + fmt(fuel) + ' ' + t('nt') : '') + '</div></div>';
-  }).join('');
-  el.querySelectorAll('.tcard').forEach(c=> c.addEventListener('click', ()=>{
-    bTool = c.dataset.k; renderTools();
-  }));
-}
-function stepB(d){
-  const inp = document.getElementById('bCount');
-  let n = Math.floor(+inp.value || 1) + d;
-  n = Math.max(1, Math.min(50, n));
-  inp.value = n;
-}
-function renderPlan(){
-  const el = document.getElementById('bPlan');
-  const pc = planCost(plan);
-  if(!plan.length){
-    el.innerHTML = '<tr><th colspan="5">' + t('b_empty') + '</th></tr>';
-    return;
-  }
-  let rows = '<tr><th>' + t('b_th_target') + '</th><th>' + t('b_th_tool') + '</th><th>' + t('th_count') +
-    '</th><th>' + t('th_spend') + '</th><th></th></tr>';
-  plan.forEach((x,i)=>{
-    const r = RAID[x.t], w = TOOLS[x.k];
-    const c = r[x.k] * x.n;
-    const unit = w.sulfur > 0 ? t('sulfur').toLowerCase() : t('nt');
-    rows += '<tr><td>' + icCard(BSHORT[x.t], BFALLBACK[x.t]) + r[lang] + '</td><td>' + icImg(w.short) + w[lang] +
-      '</td><td>' + fmt(x.n) + ' ' + t('units') + '</td><td>' + fmt(c * (w.sulfur > 0 ? w.sulfur : w.fuel)) + ' ' + unit +
-      '</td><td><button type="button" class="bdel" data-idx="' + i + '" aria-label="' + t('b_remove') + '">&#215;</button></td></tr>';
-  });
-  const parts = [];
-  if(pc.sulf) parts.push(fmt(pc.sulf) + ' ' + t('sulfur').toLowerCase());
-  if(pc.fuel) parts.push(fmt(pc.fuel) + ' ' + t('nt'));
-  rows += '<tr class="tot"><td colspan="3">' + t('b_total') + '</td><td colspan="2">' + (parts.join(' + ') || '&#8212;') + '</td></tr>';
-  el.innerHTML = rows;
-  el.querySelectorAll('.bdel').forEach(b=> b.addEventListener('click', ()=>{
-    plan.splice(+b.dataset.idx, 1); savePlan(); renderPlan();
-  }));
-}
-function savePlan(){
-  try{ localStorage.setItem('raidcalc-plan', JSON.stringify(plan)); }catch(e){}
-  const h = plan.length ? '#plan=' + plan.map(x=>[x.t, x.k, x.n].join('*')).join('|') : '';
-  try{ if(location.hash !== h) history.replaceState(null, '', h || '#'); }catch(e){ location.hash = h; }
-}
-function loadPlan(){
-  try{ plan = JSON.parse(localStorage.getItem('raidcalc-plan') || '[]'); }catch(e){ plan = []; }
-  if(!Array.isArray(plan)) plan = [];
-  plan = plan.filter(x=> x && RAID[x.t] && TOOLS[x.k] && RAID[x.t][x.k] !== null && RAID[x.t][x.k] !== undefined && x.n >= 1);
-  const m = (location.hash || '').match(/^#plan=(.+)/);
-  if(m && m[1]){
-    const rows = m[1].split('|').map(x=>{
-      const p = x.split('*');
-      return {t:p[0], k:p[1], n:Math.max(1, Math.min(50, Math.floor(+p[2] || 1)))};
-    }).filter(x=> RAID[x.t] && TOOLS[x.k] && RAID[x.t][x.k] !== null && RAID[x.t][x.k] !== undefined);
-    if(rows.length){ plan = rows; savePlan(); }
-  }
-}
-function renderB(){ renderTargets(); renderTools(); renderPlan(); }
-document.getElementById('bMinus').addEventListener('click', ()=> stepB(-1));
-document.getElementById('bPlus').addEventListener('click', ()=> stepB(1));
-document.getElementById('bCount').addEventListener('change', ()=>{
-  let n = Math.floor(+document.getElementById('bCount').value || 1);
-  document.getElementById('bCount').value = Math.max(1, Math.min(50, n));
-});
-document.getElementById('bAdd').addEventListener('click', ()=>{
-  const note = document.getElementById('bAddNote');
-  if(!bTarget || !bTool){ note.textContent = t('b_pick'); return; }
-  plan.push({t:bTarget, k:bTool, n:Math.max(1, Math.min(50, Math.floor(+document.getElementById('bCount').value || 1)))});
-  savePlan(); renderPlan();
-  note.textContent = t('b_added');
-});
-document.getElementById('bCopy').addEventListener('click', ()=>{
-  const note = document.getElementById('bCopyNote');
-  if(!plan.length){ note.textContent = t('b_empty_note'); return; }
-  const url = location.href.split('#')[0] + '#plan=' + plan.map(x=>[x.t, x.k, x.n].join('*')).join('|');
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(()=>{ note.textContent = t('b_copied'); }, ()=>{ note.textContent = url; });
-  } else note.textContent = url;
-});
-document.getElementById('bClear').addEventListener('click', ()=>{
-  plan = []; savePlan(); renderPlan(); document.getElementById('bAddNote').textContent = '';
-});
-loadPlan();
-renderB();
 document.getElementById('langBtn').addEventListener('click', ()=>{
-  try{ ym(116300533,'reachGoal','lang_switch'); }catch(e){}
+  try{ym(116300533,'reachGoal','lang_switch')}catch(e){}
   lang = lang==='ru' ? 'en' : 'ru';
   try{ localStorage.setItem('raidcalc-lang', lang); }catch(e){}
   applyLang();
@@ -1207,7 +1060,12 @@ function initAll(){
   updateRaid();
   updatePvp();
   updateDemo();
-  updateRev();
+  planFromUrl();
+  planLoad();
+  buildFaq();
+  document.getElementById('planAdd').onclick = planAdd;
+  document.getElementById('planShare').onclick = planShare;
+  document.getElementById('planClear').onclick = planClear;
 }
 initAll();
 
