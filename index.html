@@ -52,14 +52,10 @@
   nav a{color:var(--muted); text-decoration:none; padding:6px 12px; border-radius:6px;
     font-size:15px; transition:.2s}
   nav a:hover{color:var(--text); background:var(--panel2)}
-  #langBtn{margin-left:auto; background:var(--accent); color:#20130a;
+  #langBtn{margin-left:auto; background:var(--panel2); color:var(--text);
     border:1px solid var(--border); border-radius:8px; padding:6px 14px;
     font-size:14px; cursor:pointer; font-weight:bold; letter-spacing:1px}
   #langBtn:hover{border-color:var(--accent); color:var(--accent)}
-  .faq-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px}
-  .qa{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px}
-  .qa h3{font-size:15px; margin:0 0 6px; color:var(--text)}
-  .qa p{margin:0; font-size:13.5px; color:var(--muted); line-height:1.5}
   section{padding:44px 0 10px}
   h2{font-size:26px; margin:0 0 6px; display:flex; align-items:center; gap:10px}
   h2 svg{flex:none}
@@ -157,7 +153,6 @@
     <a href="#pvp" data-i="nav_pvp">Оружие против брони</a>
     <a href="#demo" data-i="nav_demo">Демонтаж инструментами</a>
     <a href="#tables" data-i="nav_tables">Справочные таблицы</a>
-    <a href="#faq" data-i="nav_faq">FAQ</a>
     <button id="langBtn" aria-label="Switch language">EN</button>
   </div>
 </nav>
@@ -218,6 +213,18 @@
         <button type="button" class="bbtn ghost" id="bClear" data-i="b_clear">Очистить план</button>
         <span class="note" id="bCopyNote" style="margin:0"></span>
       </div>
+    </div>
+
+    <div class="panel reveal">
+      <h3 style="margin:2px 0 12px; font-size:18px" data-i="h_rev">Обратный расчёт: на что хватит серы</h3>
+      <p class="note" style="margin-top:0" data-i="rev_lead">Введи, сколько серы накопил — покажу, сколько преград и какой взрывчаткой откроешь. По умолчанию для каждой преграды подбирается самый дешёвый способ.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px">
+        <label class="note" style="margin:0" for="revBudget" data-i="rev_budget">Сколько серы</label>
+        <input id="revBudget" inputmode="numeric" value="10000" style="width:140px; background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:15.5px; text-align:center">
+        <select id="revTool" style="width:auto; min-width:190px"></select>
+      </div>
+      <div class="tbl" style="margin-top:12px"><table id="revOut"></table></div>
+      <div class="note" id="revNote" style="margin-top:8px"></div>
     </div>
 
     <div class="panel reveal">
@@ -341,24 +348,9 @@
   </div>
 </section>
 
-
-<section id="faq">
-  <div class="wrap">
-    <h2 data-i="faq_title">FAQ: сколько C4, ракет и сачелей нужно в Rust</h2>
-    <div class="faq-grid">
-      <div class="qa"><h3 data-i="faq_q1"></h3><p data-i="faq_a1"></p></div>
-      <div class="qa"><h3 data-i="faq_q2"></h3><p data-i="faq_a2"></p></div>
-      <div class="qa"><h3 data-i="faq_q3"></h3><p data-i="faq_a3"></p></div>
-      <div class="qa"><h3 data-i="faq_q4"></h3><p data-i="faq_a4"></p></div>
-      <div class="qa"><h3 data-i="faq_q5"></h3><p data-i="faq_a5"></p></div>
-      <div class="qa"><h3 data-i="faq_q6"></h3><p data-i="faq_a6"></p></div>
-    </div>
-  </div>
-</section>
-
 <footer>
   <div class="wrap">
-    <p data-i="footer">Данные: таблица рейда Magic Rust (сборка 25824448), rust.wiki по демонтажу (сборка 26921919, декабрь 2026), гайды Rustolom, RustFind и Timesaver. Иконки предметов — RustLabs (rustlabs.com). Гаражная дверь и высокие заборы — по таблицам RustLabs, декабрь 2026. Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены.</p>
+    <p data-i="footer">Данные: таблица рейда Magic Rust (сборка 25824448), rust.wiki по демонтажу (сборка 26921919, декабрь 2026), гайды Rustolom, RustFind и Timesaver. Иконки предметов — RustLabs (rustlabs.com). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены.</p>
   </div>
 </footer>
 
@@ -374,8 +366,6 @@ function icErr(el){
   if(alt){ el.removeAttribute('data-alt'); el.src = alt; }
   else { el.style.display = 'none'; }
 }
-
-function ymGoal(name){ try{ ym(116300533, 'reachGoal', name); }catch(e){} }
 
 const TOOLS = {
   c4:{ru:'C4 (заряд С-4)', en:'C4', short:'explosive.timed', sulfur:2200, dudP:0},
@@ -579,21 +569,7 @@ const I18N = {
     fullweapons_note:'У дробовиков, луков и гвоздемёта свои множители головы — в калькулятор они не включены. Цифры ванильные; на серверах с изменённым уроном всё будет отличаться.',
     th_target:'Цель', th_count:'Количество', th_weapon:'Оружие', th_dmg:'Урон', th_rpm:'Выстрелов/мин',
     th_src:'Где взять', th_zone:'Зона', th_prot:'Защита', th_shots:'Выстрелов',
-    nav_faq:'FAQ',
-    faq_title:'FAQ: сколько C4, ракет и сачелей нужно в Rust',
-    faq_q1:'Сколько C4 на каменную стену?',
-    faq_a1:'Два заряда С-4 — 4 400 серы. На МВК-стену уходит 8 C4 (17 600 серы), на деревянную — 1. Мягкая сторона от C4 не спасает: сторона важна только для разрывных патронов.',
-    faq_q2:'Сколько ракет на гаражную дверь?',
-    faq_a2:'Три ракеты — 4 200 серы. На каменную стену нужно 4, на деревянную — 2, на МВК — 15. Ракеты бьют издали, но по дереву огонь дешевле.',
-    faq_q3:'Сколько сачелей нужно на двери?',
-    faq_a3:'Деревянная дверь — 2 сачеля, железная — 4, гаражная — 9, каменная стена — 10. Сачели дают осечку примерно в 20% случаев — бери запас на одну-две штуки.',
-    faq_q4:'Берёт ли огонь камень и металл?',
-    faq_a4:'Нет: коктейли Молотова и огненная турель работают только по дереву. Деревянная стена — 4 молотова, высокий деревянный забор — 8; турель жжёт 196 ТНК на стену и 392 ТНК на высокий забор.',
-    faq_q5:'Какая взрывчатка самая дешёвая?',
-    faq_a5:'Разрывные патроны дают самый дешёвый урон за серу (25 серы за патрон), но на каменную стену нужно 185 штук и стоять вплотную. Обычно выгоднее смесь: ракеты плюс добивание разрывными — калькулятор покажет самую дешёвую комбинацию.',
-    faq_q6:'Есть ли мягкая сторона у высоких заборов?',
-    faq_a6:'Нет. Мягкая сторона есть у стен и дверей — с неё разрывных нужно меньше: каменная стена принимает 167 вместо 185 патронов. У высоких внешних заборов и калиток обе стороны равноценны.',
-    footer:'Данные: таблица рейда Magic Rust (сборка 25824448), rust.wiki по демонтажу (сборка 26921919, декабрь 2026), гайды Rustolom, RustFind и Timesaver. Иконки предметов — RustLabs (rustlabs.com). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены. Гаражная дверь и высокие заборы — по таблицам RustLabs, декабрь 2026.',
+    footer:'Данные: таблица рейда Magic Rust (сборка 25824448), rust.wiki по демонтажу (сборка 26921919, декабрь 2026), гайды Rustolom, RustFind и Timesaver. Иконки предметов — RustLabs (rustlabs.com). Facepunch правит значения патчами — перед важным рейдом сверяйся с игрой. Ракета 40-мм, MLRS и другие редкие инструменты в калькулятор не включены.',
     no_dmg:'нет данных', best_tool:'Самый быстрый способ',
     for_n:'для N шт.', miss_note:'Осечки: сачели ~20%, бобовки ~15%. Закладывай запас.',
     none_note:'Эту преграду этой взрывчаткой лучше не брать — см. таблицу способов ниже.',
@@ -613,6 +589,15 @@ const I18N = {
     b_th_target:'Преграда', b_th_tool:'Взрывчатка',
     b_empty:'План пуст — добавь преграды из списка выше.',
     b_empty_note:'План пуст — добавь хотя бы одну преграду.',
+    h_rev:'Обратный расчёт: на что хватит серы',
+    rev_lead:'Введи, сколько серы накопил — покажу, сколько преград и какой взрывчаткой откроешь. По умолчанию для каждой преграды подбирается самый дешёвый способ.',
+    rev_budget:'Сколько серы',
+    rev_auto:'Самая дешёвая',
+    rev_th_count:'Откроешь, шт.',
+    rev_th_spend:'Потратится, сера',
+    rev_th_rem:'Останется',
+    rev_none:'Мало серы — ни одной преграды пока не вскрывается. Самый дешёвый старт — сачель (480 серы за штуку).',
+    rev_fuel_note:'Огненные способы (молотовы, турель) в обратном расчёте не участвуют — они тратят низкосортное топливо, а не серу.',
     b_copied:'Ссылка скопирована — отправь тиммейтам.',
     b_total:'Итого:', b_remove:'Убрать из плана'
   },
@@ -648,21 +633,7 @@ const I18N = {
     fullweapons_note:'Shotguns, bows and the nailgun have their own headshot multipliers — they are not in the calculator. Numbers are vanilla; on servers with modified damage everything will differ.',
     th_target:'Target', th_count:'Count', th_weapon:'Weapon', th_dmg:'Damage', th_rpm:'RPM',
     th_src:'Source', th_zone:'Zone', th_prot:'Protection', th_shots:'Shots',
-    nav_faq:'FAQ',
-    faq_title:'FAQ: how many C4, rockets and satchels in Rust',
-    faq_q1:'How many C4 for a stone wall?',
-    faq_a1:'Two timed charges — 4,400 sulfur. An armored wall takes 8 C4 (17,600 sulfur), a wood wall — 1. The soft side does not make C4 cheaper: side only matters for explosive ammo.',
-    faq_q2:'How many rockets for a garage door?',
-    faq_a2:'Three rockets — 4,200 sulfur. A stone wall takes 4, a wood wall — 2, armored — 15. Rockets hit from distance, but fire is cheaper on wood.',
-    faq_q3:'How many satchels for doors?',
-    faq_a3:'Wooden door — 2, sheet metal — 4, garage door — 9, stone wall — 10. Satchels misfire about 20% of the time — carry one or two spares.',
-    faq_q4:'Does fire work on stone and metal?',
-    faq_a4:'No: molotovs and the flame turret only work on wood. Wood wall — 4 molotovs, high external wooden fence — 8; the turret burns 196 LG per wall and 392 LG per high fence.',
-    faq_q5:'Which explosive is the cheapest?',
-    faq_a5:'Explosive 5.56 ammo gives the cheapest damage per sulfur (25 per round), but you need 185 rounds for a stone wall and must stand close. A mix is usually cheaper: rockets plus ammo to finish — the calculator shows the cheapest combo.',
-    faq_q6:'Do high external walls have a soft side?',
-    faq_a6:'No. Walls and doors do — explosive ammo needs fewer hits from the soft side: a stone wall takes 167 instead of 185 rounds. Both sides of high external fences and gates are equal.',
-    footer:'Data: Magic Rust raid table (build 25824448), rust.wiki demolition numbers (build 26921919, Dec 2026), Rustolom, RustFind and Timesaver guides. Item icons — RustLabs (rustlabs.com). Facepunch patches values regularly — verify in game before a big raid. The 40-mm rocket, MLRS and other rare tools are not included. Garage door and high external fences — per RustLabs tables, Dec 2026.',
+    footer:'Data: Magic Rust raid table (build 25824448), rust.wiki demolition numbers (build 26921919, Dec 2026), Rustolom, RustFind and Timesaver guides. Item icons — RustLabs (rustlabs.com). Facepunch patches values regularly — verify in game before a big raid. The 40-mm rocket, MLRS and other rare tools are not included.',
     no_dmg:'no data', best_tool:'Fastest method',
     for_n:'for N pcs.', miss_note:'Misfires: satchels ~20%, beancans ~15%. Keep spares.',
     none_note:'Do not use this explosive on this target — see the methods table below.',
@@ -682,6 +653,15 @@ const I18N = {
     b_th_target:'Target', b_th_tool:'Explosive',
     b_empty:'Plan is empty — add targets from the list above.',
     b_empty_note:'The plan is empty — add at least one target.',
+    h_rev:'Reverse calc: what can your sulfur open',
+    rev_lead:'Enter how much sulfur you have — see how many targets you can open. By default the cheapest explosive is picked for each target.',
+    rev_budget:'Sulfur amount',
+    rev_auto:'Cheapest',
+    rev_th_count:'You can open',
+    rev_th_spend:'Sulfur spent',
+    rev_th_rem:'Left over',
+    rev_none:'Not enough sulfur to open anything yet. Satchel charge (480 per piece) is the cheapest start.',
+    rev_fuel_note:'Fire options (molotovs, flame turret) are excluded here — they burn low grade fuel, not sulfur.',
     b_copied:'Link copied — send it to your teammates.',
     b_total:'Total:', b_remove:'Remove from plan'
   }
@@ -934,6 +914,57 @@ function applyStatic(){
   document.getElementById('langBtn').textContent = lang==='ru' ? 'EN' : 'RU';
 }
 
+const REV_TOOLS = ['c4','rocket','satchel','beancan','explo','f1'];
+function updateRev(){
+  const out = document.getElementById('revOut');
+  const note = document.getElementById('revNote');
+  if(!out || !note) return;
+  const sel = document.getElementById('revTool');
+  const cur = sel.value || 'auto';
+  sel.innerHTML = '';
+  sel.appendChild(new Option(t('rev_auto'), 'auto'));
+  REV_TOOLS.forEach(k=> sel.appendChild(new Option(TOOLS[k][lang], k)));
+  if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+  const n = Math.max(0, Math.floor(+String(document.getElementById('revBudget').value).replace(/[^\d]/g,'') || 0));
+  const pick = sel.value;
+  const rows = [];
+  Object.keys(RAID).forEach(k=>{
+    const r = RAID[k];
+    let best = null;
+    if(pick !== 'auto'){
+      const d = r.dmg[pick];
+      if(d) best = {tool:pick, per:Math.ceil(r.hp/d)*TOOLS[pick].sulfur};
+    } else {
+      REV_TOOLS.forEach(tt=>{
+        const d = r.dmg[tt];
+        if(d && TOOLS[tt].sulfur>0){
+          const per = Math.ceil(r.hp/d)*TOOLS[tt].sulfur;
+          if(!best || per<best.per) best = {tool:tt, per:per};
+        }
+      });
+    }
+    if(best){
+      const cnt = Math.floor(n/best.per);
+      rows.push({k:k, tool:best.tool, per:best.per, cnt:cnt, rem:n-cnt*best.per});
+    }
+  });
+  rows.sort((a,b)=> (b.cnt-a.cnt) || (a.per-b.per));
+  let html = '<tr><th>'+t('b_th_target')+'</th><th>'+t('b_th_tool')+'</th><th>'+t('rev_th_count')+'</th><th>'+t('rev_th_spend')+'</th><th>'+t('rev_th_rem')+'</th></tr>';
+  let shown = 0;
+  rows.forEach(r=>{
+    if(r.cnt<=0) return;
+    shown++;
+    html += '<tr><td>'+RAID[r.k][lang]+'</td><td>'+TOOLS[r.tool][lang]+'</td><td><b>'+r.cnt+'</b></td><td>'+fmt(r.per*r.cnt)+'</td><td>'+fmt(r.rem)+'</td></tr>';
+  });
+  out.innerHTML = html;
+  note.textContent = (n>0 && shown>0) ? t('rev_fuel_note') : t('rev_none');
+}
+document.getElementById('revBudget').addEventListener('input', ()=> updateRev());
+document.getElementById('revTool').addEventListener('change', ()=> updateRev());
+document.getElementById('revBudget').addEventListener('change', ()=>{ try{ ym(116300533,'reachGoal','reverse_calc'); }catch(e){} });
+document.getElementById('bAdd').addEventListener('click', ()=>{ try{ ym(116300533,'reachGoal','plan_add'); }catch(e){} });
+document.getElementById('bCopy').addEventListener('click', ()=>{ try{ ym(116300533,'reachGoal','plan_share'); }catch(e){} });
+
 function applyLang(){
   applyStatic();
   fillTargets();
@@ -950,6 +981,7 @@ function applyLang(){
   updateRaid();
   updatePvp();
   updateDemo();
+  updateRev();
 }
 function fillObjSelect(sel, items){
   const el = document.getElementById(sel);
@@ -986,12 +1018,14 @@ document.getElementById('sideSoft').addEventListener('click', ()=>{
   document.getElementById('sideSoft').classList.add('on');
   document.getElementById('sideHard').classList.remove('on');
   updateDemo();
+  updateRev();
 });
 document.getElementById('sideHard').addEventListener('click', ()=>{
   demoSide='h';
   document.getElementById('sideHard').classList.add('on');
   document.getElementById('sideSoft').classList.remove('on');
   updateDemo();
+  updateRev();
 });
 // ---- Собери свой рейд ----
 const B_TARGETS = Object.keys(RAID).filter(k=>RAID[k].hp);
@@ -1116,14 +1150,12 @@ document.getElementById('bAdd').addEventListener('click', ()=>{
   const note = document.getElementById('bAddNote');
   if(!bTarget || !bTool){ note.textContent = t('b_pick'); return; }
   plan.push({t:bTarget, k:bTool, n:Math.max(1, Math.min(50, Math.floor(+document.getElementById('bCount').value || 1)))});
-  ymGoal('plan_add');
   savePlan(); renderPlan();
   note.textContent = t('b_added');
 });
 document.getElementById('bCopy').addEventListener('click', ()=>{
   const note = document.getElementById('bCopyNote');
   if(!plan.length){ note.textContent = t('b_empty_note'); return; }
-  ymGoal('plan_share');
   const url = location.href.split('#')[0] + '#plan=' + plan.map(x=>[x.t, x.k, x.n].join('*')).join('|');
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(()=>{ note.textContent = t('b_copied'); }, ()=>{ note.textContent = url; });
@@ -1135,10 +1167,10 @@ document.getElementById('bClear').addEventListener('click', ()=>{
 loadPlan();
 renderB();
 document.getElementById('langBtn').addEventListener('click', ()=>{
+  try{ ym(116300533,'reachGoal','lang_switch'); }catch(e){}
   lang = lang==='ru' ? 'en' : 'ru';
   try{ localStorage.setItem('raidcalc-lang', lang); }catch(e){}
   applyLang();
-  ymGoal('lang_switch');
 });
 
 // снег
@@ -1175,6 +1207,7 @@ function initAll(){
   updateRaid();
   updatePvp();
   updateDemo();
+  updateRev();
 }
 initAll();
 
